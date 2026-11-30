@@ -240,95 +240,102 @@ const calmSeaBuoyIcon = L.divIcon({
   iconAnchor: [14, 14]
 });
 
-// Animated Rain & Easterly Wave Icons matching IMD Video animation 1.mp4
+// Animated Rain & Easterly Wave Icons (Clean icon-only markers; details appear on hover tooltip)
 const rainThunderPulseIcon = L.divIcon({
   className: 'custom-rain-thunder',
   html: `<div style="position:relative; display:flex; flex-direction:column; align-items:center; cursor:pointer;">
-          <div style="background:rgba(15,23,42,0.92); border:1.5px solid #f59e0b; border-radius:10px; padding:2px 8px; font-size:10px; font-weight:bold; color:#fde68a; box-shadow:0 4px 12px rgba(0,0,0,0.6); display:flex; align-items:center; gap:4px; white-space:nowrap;">
-            <span style="font-size:13px;">⛈️</span>
-            <span>Chennai: 40-50 km/h</span>
-            <span class="lightning-anim" style="color:#fde047; font-weight:900;">⚡</span>
+          <div style="width:32px; height:32px; border-radius:50%; background:rgba(15,23,42,0.92); border:2px solid #f59e0b; box-shadow:0 0 12px rgba(245,158,11,0.55); display:flex; align-items:center; justify-content:center; gap:1px;">
+            <span style="font-size:15px;">⛈️</span>
+            <span class="lightning-anim" style="font-size:10px; color:#fde047; font-weight:900; margin-left:-2px;">⚡</span>
           </div>
-          <div style="display:flex; gap:3px; font-size:11px; margin-top:1px;">
+          <div style="display:flex; gap:2px; font-size:9px; margin-top:1px;">
             <span class="rain-drop-anim">💧</span>
             <span class="rain-drop-anim" style="animation-delay:0.3s;">💧</span>
             <span class="rain-drop-anim" style="animation-delay:0.6s;">💧</span>
           </div>
          </div>`,
-  iconSize: [140, 36],
-  iconAnchor: [70, 18]
+  iconSize: [36, 44],
+  iconAnchor: [18, 18]
 });
 
-const rainAreaPulseIcon = (label, wind) => L.divIcon({
+const rainAreaPulseIcon = () => L.divIcon({
   className: 'custom-rain-area',
   html: `<div style="position:relative; display:flex; flex-direction:column; align-items:center; cursor:pointer;">
-          <div style="background:rgba(15,23,42,0.92); border:1.5px solid #38bdf8; border-radius:8px; padding:2px 6px; font-size:9px; font-weight:bold; color:#bae6fd; box-shadow:0 3px 8px rgba(0,0,0,0.5); display:flex; align-items:center; gap:3px; white-space:nowrap;">
-            <span>🌧️</span>
-            <span>${label}: ${wind}</span>
+          <div style="width:28px; height:28px; border-radius:50%; background:rgba(15,23,42,0.92); border:1.5px solid #38bdf8; box-shadow:0 0 10px rgba(56,189,248,0.45); display:flex; align-items:center; justify-content:center;">
+            <span style="font-size:14px;">🌧️</span>
           </div>
-          <div style="display:flex; gap:2px; font-size:10px; margin-top:1px;">
+          <div style="display:flex; gap:2px; font-size:8px; margin-top:1px;">
             <span class="rain-drop-anim">💧</span>
             <span class="rain-drop-anim" style="animation-delay:0.4s;">💧</span>
           </div>
          </div>`,
-  iconSize: [120, 30],
-  iconAnchor: [60, 15]
+  iconSize: [30, 38],
+  iconAnchor: [15, 15]
 });
 
 // Animated Snowfall & Mountain Freeze Icon (J&K, Ladakh, Himachal, Uttarakhand)
-const snowfallPulseIcon = (city, temp, desc = 'Snow & Frost') => L.divIcon({
+const snowfallPulseIcon = () => L.divIcon({
   className: 'custom-snow-pulse',
   html: `<div style="position:relative; display:flex; flex-direction:column; align-items:center; cursor:pointer;">
-          <div style="background:rgba(15,23,42,0.92); border:1.5px solid #38bdf8; border-radius:10px; padding:2px 8px; font-size:10px; font-weight:bold; color:#e0f2fe; box-shadow:0 4px 12px rgba(0,0,0,0.6); display:flex; align-items:center; gap:4px; white-space:nowrap;">
-            <span style="font-size:12px;">❄️</span>
-            <span>${city}: ${temp}</span>
-            <span style="color:#7dd3fc; font-size:9px;">(${desc})</span>
+          <div style="width:30px; height:30px; border-radius:50%; background:rgba(15,23,42,0.92); border:1.5px solid #38bdf8; box-shadow:0 0 12px rgba(56,189,248,0.55); display:flex; align-items:center; justify-content:center;">
+            <span style="font-size:15px;">❄️</span>
           </div>
-          <div style="display:flex; gap:3px; font-size:11px; margin-top:1px;">
+          <div style="display:flex; gap:2px; font-size:9px; margin-top:1px;">
             <span class="snow-flake-anim">❄️</span>
             <span class="snow-flake-anim" style="animation-delay:0.7s;">❄️</span>
-            <span class="snow-flake-anim" style="animation-delay:1.4s;">❄️</span>
           </div>
          </div>`,
-  iconSize: [140, 36],
-  iconAnchor: [70, 18]
+  iconSize: [32, 40],
+  iconAnchor: [16, 16]
 });
 
 // Animated Dense Fog Wave Icon for Northern Plains & Highway Belts
-const animatedDenseFogIcon = (city, vis, highway = 'NH-44') => L.divIcon({
+const animatedDenseFogIcon = () => L.divIcon({
   className: 'custom-fog-pulse',
   html: `<div style="position:relative; display:flex; flex-direction:column; align-items:center; cursor:pointer;">
-          <div style="background:rgba(15,23,42,0.92); border:1.5px solid #facc15; border-radius:8px; padding:2px 7px; font-size:9px; font-weight:bold; color:#fef08a; box-shadow:0 3px 10px rgba(0,0,0,0.6); display:flex; align-items:center; gap:4px; white-space:nowrap;">
-            <span style="font-size:11px;">🌫️</span>
-            <span>${city}: Fog (${vis})</span>
+          <div style="width:28px; height:28px; border-radius:50%; background:rgba(15,23,42,0.92); border:1.5px solid #facc15; box-shadow:0 0 10px rgba(250,204,21,0.45); display:flex; align-items:center; justify-content:center;">
+            <span style="font-size:14px;">🌫️</span>
           </div>
-          <div class="fog-pulse-anim" style="background:linear-gradient(90deg, rgba(254,240,138,0.1), rgba(254,240,138,0.5), rgba(254,240,138,0.1)); border-radius:4px; height:3px; width:70px; margin-top:2px;"></div>
+          <div class="fog-pulse-anim" style="background:linear-gradient(90deg, rgba(254,240,138,0.1), rgba(254,240,138,0.7), rgba(254,240,138,0.1)); border-radius:4px; height:3px; width:28px; margin-top:2px;"></div>
          </div>`,
-  iconSize: [130, 32],
-  iconAnchor: [65, 16]
+  iconSize: [30, 35],
+  iconAnchor: [15, 15]
 });
 
-const denseFogMarkerIcon = (city, vis) => animatedDenseFogIcon(city, vis);
+const denseFogMarkerIcon = () => animatedDenseFogIcon();
 
 // Island Coral & Ocean Swell Icon (Lakshadweep & Andaman-Nicobar)
-const islandCoralIcon = (island, condition, wave) => L.divIcon({
+const islandCoralIcon = () => L.divIcon({
   className: 'custom-island-marker',
-  html: `<div style="background:rgba(15,23,42,0.92); border:1.5px solid #2dd4bf; border-radius:8px; padding:2px 7px; font-size:9px; font-weight:bold; color:#99f6e4; box-shadow:0 3px 8px rgba(0,0,0,0.5); display:flex; align-items:center; gap:3px; white-space:nowrap;">
-          <span>🌴</span>
-          <span>${island}: ${condition} (${wave})</span>
+  html: `<div style="width:26px; height:26px; border-radius:50%; background:rgba(15,23,42,0.92); border:1.5px solid #2dd4bf; box-shadow:0 0 8px rgba(45,212,191,0.45); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+          <span style="font-size:13px;">🌴</span>
          </div>`,
-  iconSize: [140, 26],
-  iconAnchor: [70, 13]
+  iconSize: [26, 26],
+  iconAnchor: [13, 13]
+});
+
+// Animated Live Wind & Clear Sky Breeze Icon for any selected city
+const liveWindBreezeIcon = () => L.divIcon({
+  className: 'custom-wind-breeze',
+  html: `<div style="position:relative; display:flex; flex-direction:column; align-items:center; cursor:pointer;">
+          <div style="width:26px; height:26px; border-radius:50%; background:rgba(15,23,42,0.92); border:1.5px solid #34d399; box-shadow:0 0 10px rgba(52,211,153,0.45); display:flex; align-items:center; justify-content:center;">
+            <span style="font-size:13px;">🌬️</span>
+          </div>
+          <div style="display:flex; gap:2px; font-size:8px; margin-top:1px; color:#6ee7b7;">
+            <span class="fog-pulse-anim">〰️</span>
+          </div>
+         </div>`,
+  iconSize: [28, 36],
+  iconAnchor: [14, -10]
 });
 
 const easterlyWaveVectorTagIcon = L.divIcon({
   className: 'custom-easterly-tag',
-  html: `<div style="background:rgba(2,132,199,0.88); border:1px solid #38bdf8; border-radius:12px; padding:2px 8px; font-size:9px; font-weight:800; color:white; box-shadow:0 2px 8px rgba(0,0,0,0.5); display:flex; align-items:center; gap:4px; white-space:nowrap;">
-          <span style="font-size:11px;">🌊</span>
-          <span>Easterly Waves ➜ TN (23–27 Nov)</span>
+  html: `<div style="width:28px; height:28px; border-radius:50%; background:rgba(2,132,199,0.9); border:1.5px solid #38bdf8; box-shadow:0 0 10px rgba(56,189,248,0.55); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+          <span style="font-size:14px;">🌊</span>
          </div>`,
-  iconSize: [170, 24],
-  iconAnchor: [85, 12]
+  iconSize: [28, 28],
+  iconAnchor: [14, 14]
 });
 
 // Component to handle smooth pan/fly to coordinates and invalidate size on fullscreen toggle
@@ -1357,7 +1364,7 @@ export default function CycloneMap({
             )}
 
             {/* IMD Northeast Monsoon & Easterly Waves Animated Vector System (23-27 Nov) */}
-            {(activeWeatherOverlay === 'easterly-waves' || isCoromandelBelt) && (
+            {(activeWeatherOverlay === 'easterly-waves' || activeWeatherOverlay === 'rain' || activeWeatherOverlay === 'wind' || isCoromandelBelt) && (
               <>
                 {/* Animated Easterly Waves Streamline Polyline Vectors */}
                 <Polyline
@@ -1420,14 +1427,46 @@ export default function CycloneMap({
                     <div className="text-[10px] text-white">Moderate to heavy showers with squalls</div>
                   </Tooltip>
                 </Marker>
+              </>
+            )}
 
-                {/* Kerala & Mahe */}
-                <Marker position={[10.85, 76.27]} icon={rainAreaPulseIcon('Kerala & Mahe', '35 km/h')}>
-                  <Tooltip direction="top" opacity={0.96} className="custom-map-tooltip">
-                    <div className="text-xs font-bold text-sky-400">Kerala & Mahe: 24–26 Nov Showers</div>
-                    <div className="text-[10px] text-white">Active monsoon rain across central & south Kerala</div>
-                  </Tooltip>
-                </Marker>
+            {/* Kerala & Mahe Showers (visible during Rain/Easterly layer or active Kerala rainfall) */}
+            {(activeWeatherOverlay === 'easterly-waves' || activeWeatherOverlay === 'rain' || (userLocation?.state === 'Kerala' && livePrecip >= 0.5)) && (
+              <Marker position={[10.85, 76.27]} icon={rainAreaPulseIcon('Kerala & Mahe', `${livePrecip > 0 ? livePrecip + ' mm' : '35 km/h'}`)}>
+                <Tooltip direction="top" opacity={0.96} className="custom-map-tooltip">
+                  <div className="text-xs font-bold text-sky-400">Kerala & Mahe: Monsoon Showers</div>
+                  <div className="text-[10px] text-white">Active convective showers across central & south Kerala</div>
+                </Tooltip>
+              </Marker>
+            )}
+
+            {/* Live Dynamic Weather Animation for Selected City (Wind / Rain / Snow) */}
+            {mapMode === 'live' && userLocation?.lat && userLocation?.lon && !['chennai', 'srinagar', 'leh', 'shimla', 'bhubaneswar', 'delhi', 'amritsar', 'port-blair', 'kavaratti'].includes(userLocation?.id) && (
+              <Marker
+                position={[userLocation.lat, userLocation.lon]}
+                icon={
+                  liveTemp <= 2
+                    ? snowfallPulseIcon(userLocation.name, `${liveTemp}°C`, 'Sub-Zero Chill')
+                    : livePrecip >= 0.1
+                    ? rainAreaPulseIcon(userLocation.name, `${livePrecip} mm • ${liveWind} km/h`)
+                    : liveWindBreezeIcon(userLocation.name, liveWind, liveTemp)
+                }
+              >
+                <Tooltip direction="top" offset={[0, -10]} opacity={0.96} className="custom-map-tooltip">
+                  <div className="text-xs font-bold text-sky-300">{userLocation.name} • Live Field Weather</div>
+                  <div className="text-[10px] text-white">
+                    {liveTemp <= 2 ? `❄️ Sub-Zero Chill (${liveTemp}°C)` : livePrecip >= 0.1 ? `🌧️ Rain: ${livePrecip} mm` : `🌤️ Fair Skies • ${liveTemp}°C`}
+                  </div>
+                  <div className="text-[10px] text-emerald-300 font-semibold">
+                    Wind: {liveWind} km/h (Gusts {liveGusts} km/h)
+                  </div>
+                </Tooltip>
+              </Marker>
+            )}
+
+            {/* All-India Weather Animations (Fog, Snowfall & Islands) — Always visible in Live Radar Mode */}
+            {mapMode === 'live' && (
+              <>
 
                 {/* Animated Dense Fog Markers across Northern Plains */}
                 <Marker position={[31.63, 74.87]} icon={animatedDenseFogIcon('Amritsar (Punjab)', '<50m', 'GT Road NH-44')}>
