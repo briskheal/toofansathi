@@ -16,6 +16,7 @@ import LiveTvModal from './components/LiveTvModal';
 import CycloneWelcomeSplash from './components/CycloneWelcomeSplash';
 import ProComingSoonModal from './components/ProComingSoonModal';
 import StormReplayArchive from './components/StormReplayArchive';
+import SafetyAndMorePage from './components/SafetyAndMorePage';
 
 import { ALL_INDIA_REGIONS, findNearestDistrict } from './data/districts';
 import { getTranslation } from './data/translations';
@@ -60,23 +61,37 @@ export default function App() {
   const [isLiveTvOpen, setIsLiveTvOpen] = useState(false);
   const [isLiveTvFloating, setIsLiveTvFloating] = useState(false);
   const [isProComingSoonOpen, setIsProComingSoonOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('alert');
+  const VALID_PAGES = ['overview', 'radar', 'forecast', 'archive', 'more'];
+  const [activePage, setActivePage] = useState(() => {
+    const hash = window.location.hash.replace('#', '');
+    return VALID_PAGES.includes(hash) ? hash : 'overview';
+  });
   const [replayRequest, setReplayRequest] = useState(null);
+
+  // Sync browser Back/Forward hash navigation
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (VALID_PAGES.includes(hash)) {
+        setActivePage(hash);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigateToPage = (pageId) => {
+    const target = VALID_PAGES.includes(pageId) ? pageId : 'overview';
+    setActivePage(target);
+    if (window.location.hash !== `#${target}`) {
+      window.location.hash = target;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleLaunchReplayOnMap = (stormId) => {
     setReplayRequest({ stormId, timestamp: Date.now() });
-    const element = document.getElementById('radar-section');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const scrollToSection = (sectionId) => {
-    setActiveSection(sectionId);
-    const element = document.getElementById(`${sectionId}-section`);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    navigateToPage('radar');
   };
 
   // Active location object (either GPS or selected district)
@@ -370,6 +385,8 @@ export default function App() {
           setIsLiveTvOpen(true);
         }}
         onOpenWelcome={() => setShowWelcomeSplash(true)}
+        activePage={activePage}
+        onSelectPage={navigateToPage}
       />
 
       {/* Main Field Dashboard */}
@@ -544,126 +561,118 @@ export default function App() {
           </div>
         )}
 
-        {/* 1. Main Actionable Threat Banner (Red/Orange/Yellow/Green) */}
-        <div id="alert-section" className="scroll-mt-16">
-          <ThreatBanner threat={threat} districtName={activeLocation.name} selectedLang={selectedLang} />
-        </div>
-
-        {/* 2. One-Tap 30-Second Audio Briefing (Odia/Bengali/Hindi/English) */}
-        <VoiceBriefingCard briefing={voiceBriefing} selectedLang={selectedLang} />
-
-        {/* 3. Core Real-time Indicators & Winter Temperature Range */}
-        <LiveMetricsGrid
-          threat={threat}
-          selectedLang={selectedLang}
-          distanceKm={distanceKm}
-          directionText={bearing.text}
-          distanceToCoastKm={activeStorm.distanceToCoastKm}
-          nearestCoastName={activeStorm.nearestCoastName}
-          movementSpeed={activeStorm.movement?.speedKmph}
-          movementDirection={activeStorm.movement?.direction}
-          windSpeed={currentWind}
-          windGusts={currentGusts}
-          rainMm={next3hRain}
-          currentRain={currentRain}
-          next12hRain={next12hRain}
-          heavyRainArrival={heavyRainArrival}
-          pressureHpa={pressureHpa}
-          currentTemp={currentTemp}
-          maxTemp={maxTemp}
-          minTemp={minTemp}
-          apparentTemp={apparentTemp}
-          humidity={humidity}
-        />
-
-        {/* 4. IMD Official Cyclone Bulletin Card / Daily Agro-Meteorological Bulletin */}
-        <CycloneTrackerCard
-          bulletin={activeStorm}
-          threat={threat}
-          weatherData={weatherData}
-          activeLocation={activeLocation}
-          selectedLang={selectedLang}
-        />
-
-        {/* 5. 10-Hour Forecast Timeline */}
-        {weatherData && (
-          <div id="forecast-section" className="scroll-mt-16">
-            <HourlyForecastStrip hourlyData={weatherData.hourly} />
+        {/* Compact Persistent Threat Strip when browsing sub-pages */}
+        {activePage !== 'overview' && (
+          <div
+            onClick={() => navigateToPage('overview')}
+            className={`rounded-xl px-3 py-2 border flex items-center justify-between gap-2 text-xs cursor-pointer transition-all hover:opacity-90 ${
+              threat.level === 'RED'
+                ? 'bg-red-950/70 border-red-700 text-red-200'
+                : threat.level === 'ORANGE' || threat.level === 'YELLOW'
+                ? 'bg-amber-950/60 border-amber-700 text-amber-200'
+                : 'bg-emerald-950/50 border-emerald-800/80 text-emerald-200'
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className={`w-2 h-2 rounded-full flex-shrink-0 ${threat.level === 'GREEN' ? 'bg-emerald-400' : 'bg-red-400 animate-ping'}`}></span>
+              <span className="font-bold truncate">
+                {activeLocation.name}: {threat.title}
+              </span>
+            </div>
+            <span className="text-[10px] font-semibold underline flex-shrink-0">
+              {selectedLang === 'odia' ? 'ସାରାଂଶ ଦେଖନ୍ତୁ →' : 'Overview →'}
+            </span>
           </div>
         )}
 
-        {/* 6. Leaflet Radar & Cyclone Track Map with Center Me & Refresh */}
-        <div id="radar-section" className="scroll-mt-16">
-          <CycloneMap
-            userLocation={activeLocation}
-            stormCenter={activeStorm.center}
-            landfallArea={activeStorm.landfall.predictedArea}
-            onRefreshLocation={handleUseGps}
-            isGpsActive={!!customGpsLocation}
-            activeStorm={activeStorm}
-            allStorms={liveAllStorms}
-            weatherData={weatherData}
-            selectedLang={selectedLang}
-            replayRequest={replayRequest}
-            onExitReplay={() => setReplayRequest(null)}
-          />
-        </div>
-
-        {/* 7. Dedicated Historical Storm Archive & Low-Pressure Trajectory Replay Hub */}
-        <div id="storm-archive-section" className="scroll-mt-16">
-          <StormReplayArchive
-            selectedLang={selectedLang}
-            onLaunchReplayOnMap={handleLaunchReplayOnMap}
-          />
-        </div>
-
-        {/* 7. Install PWA Prompt for Mobile Home Screen */}
-        <PwaInstallPrompt selectedLang={selectedLang} />
-
-        {/* 8. ToofanSathi Pro • Commercial & Enterprise Advisory Card */}
-        <section className="bg-gradient-to-r from-amber-950/40 via-slate-900 to-amber-950/30 border border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
-          <div className="absolute -top-12 -right-12 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
-            <div className="space-y-1.5 max-w-2xl">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-sm">
-                  <Crown className="w-3 h-3 fill-slate-950" />
-                  ToofanSathi Pro
-                </span>
-                <span className="text-[11px] font-bold text-amber-400">
-                  {selectedLang === 'odia' ? 'ବାଣିଜ୍ୟିକ ଓ ଏଣ୍ଟରପ୍ରାଇଜ୍ ସଂସ୍କରଣ' : 'Commercial & Enterprise Edition'}
-                </span>
-              </div>
-              <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight">
-                {t.proTitle}
-              </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {t.proSubtitle}
-              </p>
-              <div className="flex items-center gap-2 pt-1 text-[11px] text-amber-300/90 flex-wrap">
-                <span className="flex items-center gap-1">✓ {selectedLang === 'odia' ? 'ବାଧ୍ୟତାମୂଳକ KYC ଭେରିଫାଏଡ୍ ଲଗଇନ୍' : 'Mandatory KYC Verified Login'}</span>
-                <span className="text-slate-600">•</span>
-                <span className="flex items-center gap-1">✓ {selectedLang === 'odia' ? 'ଇମେଲ୍ OTP ସୁରକ୍ଷା' : 'Email OTP Security'}</span>
-                <span className="text-slate-600">•</span>
-                <span className="flex items-center gap-1">✓ {selectedLang === 'odia' ? '୧୫-ଦିନର ବର୍ଦ୍ଧିତ ପୂର୍ବାନୁମାନ' : '15-Day Extended Horizon'}</span>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-2 w-full md:w-auto flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsProComingSoonOpen(true)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition-all cursor-pointer group"
-              >
-                <span>{selectedLang === 'odia' ? 'ଖୁବ୍ ଶୀଘ୍ର ଆସୁଛି ... ତୁଫାନ ସାଥୀ ପ୍ରୋ' : 'Coming Soon ... ToofanSathi Pro'}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-              <span className="text-[10px] text-slate-400 text-center md:text-right font-medium">
-                {selectedLang === 'odia' ? 'ପ୍ରାଥମିକ ୱେଟିଂ ଲିଷ୍ଟ୍ ଚାଲୁଅଛି' : 'Enterprise Pilot Active • Priority Beta Waitlist'}
-              </span>
-            </div>
+        {/* PAGE 1: OVERVIEW & ALERT */}
+        {activePage === 'overview' && (
+          <div id="alert-section" className="space-y-3.5">
+            <ThreatBanner threat={threat} districtName={activeLocation.name} selectedLang={selectedLang} />
+            <VoiceBriefingCard briefing={voiceBriefing} selectedLang={selectedLang} />
+            <LiveMetricsGrid
+              threat={threat}
+              selectedLang={selectedLang}
+              distanceKm={distanceKm}
+              directionText={bearing.text}
+              distanceToCoastKm={activeStorm.distanceToCoastKm}
+              nearestCoastName={activeStorm.nearestCoastName}
+              movementSpeed={activeStorm.movement?.speedKmph}
+              movementDirection={activeStorm.movement?.direction}
+              windSpeed={currentWind}
+              windGusts={currentGusts}
+              rainMm={next3hRain}
+              currentRain={currentRain}
+              next12hRain={next12hRain}
+              heavyRainArrival={heavyRainArrival}
+              pressureHpa={pressureHpa}
+              currentTemp={currentTemp}
+              maxTemp={maxTemp}
+              minTemp={minTemp}
+              apparentTemp={apparentTemp}
+              humidity={humidity}
+            />
           </div>
-        </section>
+        )}
+
+        {/* PAGE 2: LIVE RADAR MAP */}
+        {activePage === 'radar' && (
+          <div id="radar-section">
+            <CycloneMap
+              userLocation={activeLocation}
+              stormCenter={activeStorm.center}
+              landfallArea={activeStorm.landfall.predictedArea}
+              onRefreshLocation={handleUseGps}
+              isGpsActive={!!customGpsLocation}
+              activeStorm={activeStorm}
+              allStorms={liveAllStorms}
+              weatherData={weatherData}
+              selectedLang={selectedLang}
+              replayRequest={replayRequest}
+              onExitReplay={() => setReplayRequest(null)}
+            />
+          </div>
+        )}
+
+        {/* PAGE 3: 24H FORECAST & AGRO INTELLIGENCE */}
+        {activePage === 'forecast' && (
+          <div id="forecast-section" className="space-y-3.5">
+            {weatherData && <HourlyForecastStrip hourlyData={weatherData.hourly} />}
+            <CycloneTrackerCard
+              bulletin={activeStorm}
+              threat={threat}
+              weatherData={weatherData}
+              activeLocation={activeLocation}
+              selectedLang={selectedLang}
+            />
+          </div>
+        )}
+
+        {/* PAGE 4: HISTORICAL STORM ARCHIVE */}
+        {activePage === 'archive' && (
+          <div id="storm-archive-section">
+            <StormReplayArchive
+              selectedLang={selectedLang}
+              onLaunchReplayOnMap={handleLaunchReplayOnMap}
+            />
+          </div>
+        )}
+
+        {/* PAGE 5: SAFETY, TRAVEL PLANNER & PRO */}
+        {activePage === 'more' && (
+          <SafetyAndMorePage
+            selectedLang={selectedLang}
+            t={t}
+            onOpenEmergency={() => setIsEmergencyOpen(true)}
+            onOpenSafety={() => setIsSafetyOpen(true)}
+            onOpenTravelPlanner={() => setIsTravelPlannerOpen(true)}
+            onOpenLiveTv={() => {
+              setIsLiveTvFloating(false);
+              setIsLiveTvOpen(true);
+            }}
+            onOpenPro={() => setIsProComingSoonOpen(true)}
+          />
+        )}
       </main>
 
       {/* Footer */}
@@ -684,10 +693,8 @@ export default function App() {
 
       {/* Native Mobile Bottom Navigation Bar */}
       <BottomNav
-        activeSection={activeSection}
-        onSelectSection={scrollToSection}
-        onOpenEmergency={() => setIsEmergencyOpen(true)}
-        onOpenSafety={() => setIsSafetyOpen(true)}
+        activePage={activePage}
+        onSelectPage={navigateToPage}
         selectedLang={selectedLang}
       />
 

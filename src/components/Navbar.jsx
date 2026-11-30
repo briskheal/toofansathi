@@ -1,5 +1,5 @@
 import React from 'react';
-import { Radio, Wifi, WifiOff, PhoneCall, ShieldAlert, Tv } from 'lucide-react';
+import { Radio, Wifi, WifiOff, PhoneCall, ShieldAlert, Tv, Siren, Map, Clock, History } from 'lucide-react';
 import { getTranslation } from '../data/translations';
 
 export default function Navbar({
@@ -10,9 +10,39 @@ export default function Navbar({
   onOpenEmergency,
   onOpenSafety,
   onOpenLiveTv,
-  onOpenWelcome
+  onOpenWelcome,
+  activePage = 'overview',
+  onSelectPage
 }) {
   const t = getTranslation(selectedLang);
+
+  const navItems = [
+    {
+      id: 'overview',
+      icon: Siren,
+      label: selectedLang === 'odia' ? 'ସାରାଂଶ' : selectedLang === 'hindi' ? 'अलर्ट व सारांश' : 'Overview'
+    },
+    {
+      id: 'radar',
+      icon: Map,
+      label: selectedLang === 'odia' ? 'ଲାଇଭ୍ ରାଡାର୍' : selectedLang === 'hindi' ? 'लाइव रडार' : 'Live Radar'
+    },
+    {
+      id: 'forecast',
+      icon: Clock,
+      label: selectedLang === 'odia' ? 'ପୂର୍ବାନୁମାନ ଓ କୃଷି' : selectedLang === 'hindi' ? 'पूर्वानुमान व कृषि' : 'Forecast & Agro'
+    },
+    {
+      id: 'archive',
+      icon: History,
+      label: selectedLang === 'odia' ? 'ବାତ୍ୟା ଅଭିଲେଖାଗାର' : selectedLang === 'hindi' ? 'तूफान पुरालेख' : 'Storm Archive'
+    },
+    {
+      id: 'more',
+      icon: ShieldAlert,
+      label: selectedLang === 'odia' ? 'ସୁରକ୍ଷା ଓ ପ୍ରୋ' : selectedLang === 'hindi' ? 'सुरक्षा व प्रो' : 'Safety & More'
+    }
+  ];
 
   return (
     <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 w-full overflow-x-clip">
@@ -107,6 +137,34 @@ export default function Navbar({
             </button>
           </div>
         </div>
+
+        {/* Desktop / Tablet Horizontal Multi-Page Navigation Menu */}
+        {onSelectPage && (
+          <nav
+            aria-label="Primary Page Navigation"
+            className="hidden sm:flex items-center gap-1.5 pt-2 mt-2 border-t border-slate-800/80 overflow-x-auto no-scrollbar"
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activePage === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectPage(item.id)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                    isActive
+                      ? 'bg-sky-500/20 text-sky-300 border-sky-500/60 shadow-sm'
+                      : 'bg-slate-950/40 text-slate-400 border-transparent hover:bg-slate-800/70 hover:text-slate-200'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-sky-400' : 'text-slate-400'}`} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
       </div>
     </header>
   );
