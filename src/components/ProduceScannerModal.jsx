@@ -17,7 +17,9 @@ import {
   RotateCcw,
   Languages,
   ScanLine,
-  RefreshCw
+  RefreshCw,
+  ChevronDown,
+  Check
 } from 'lucide-react';
 import {
   SCANNER_LANGUAGES,
@@ -343,6 +345,7 @@ export default function ProduceScannerModal({
   const [scanError, setScanError] = useState('');
   const [decayLog, setDecayLog] = useState(() => loadDecayLog());
   const [showHistory, setShowHistory] = useState(false);
+  const [showLangPicker, setShowLangPicker] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLiveScanning, setIsLiveScanning] = useState(false);
@@ -589,7 +592,7 @@ export default function ProduceScannerModal({
     const statusLabel = getStatusMeta(evaluation.status).title;
     const script = `${statusLabel}. ${evaluation.windowText}. ${evaluation.instructions.join(' ')}`;
     const started = speechService.speakFullMessage(
-      script,
+      { speech: script },
       scannerLang,
       null,
       () => setIsSpeaking(false)
@@ -638,21 +641,6 @@ export default function ProduceScannerModal({
                 </span>
               )}
             </button>
-            <div className="inline-flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1">
-              <Languages className="w-3.5 h-3.5 text-sky-400" />
-              <select
-                value={scannerLang}
-                onChange={(e) => setScannerLang(e.target.value)}
-                aria-label="Scanner Language"
-                className="bg-transparent text-[11px] font-bold text-slate-200 focus:outline-none cursor-pointer"
-              >
-                {SCANNER_LANGUAGES.map((langOpt) => (
-                  <option key={langOpt.id} value={langOpt.id} className="bg-slate-900 text-white">
-                    {langOpt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
             <button
               type="button"
               onClick={onClose}
@@ -666,13 +654,13 @@ export default function ProduceScannerModal({
 
         {/* Scrollable Content */}
         <div className="overflow-y-auto p-4 space-y-4">
-          {/* Weather Context Strip */}
+          {/* Weather + Deepr-style Language Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-            <span className="text-slate-300 font-medium">
-              {districtName ? `${districtName} • ` : ''}
-              {ui.weatherLabel}
-            </span>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="text-slate-300 font-medium">
+                {districtName ? `${districtName} • ` : ''}
+                {ui.weatherLabel}
+              </span>
               <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
                 <Thermometer className="w-3.5 h-3.5" />
                 {Math.round(tempC)}°C
@@ -682,6 +670,15 @@ export default function ProduceScannerModal({
                 {Math.round(humidityPct)}% RH
               </span>
             </div>
+            <button
+              type="button"
+              onClick={() => setShowLangPicker(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 font-bold text-[11px] transition-colors cursor-pointer"
+            >
+              <Languages className="w-3.5 h-3.5 text-sky-400" />
+              <span>{SCANNER_LANGUAGES.find((l) => l.id === scannerLang)?.label || 'English'}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </button>
           </div>
 
           {/* Camera / Upload Controls */}
@@ -1038,6 +1035,60 @@ export default function ProduceScannerModal({
           )}
         </div>
       </div>
+
+      {/* Deepr-style Custom Language Picker Modal */}
+      {showLangPicker && (
+        <div
+          className="fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowLangPicker(false)}
+        >
+          <div
+            className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/60">
+              <div className="flex items-center gap-2">
+                <Languages className="w-4 h-4 text-sky-400" />
+                <strong className="text-sm text-white">Choose Language</strong>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLangPicker(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-2.5 space-y-1.5 max-h-[65vh] overflow-y-auto">
+              {SCANNER_LANGUAGES.map((langOpt) => {
+                const isSelected = langOpt.id === scannerLang;
+                return (
+                  <button
+                    key={langOpt.id}
+                    type="button"
+                    onClick={() => {
+                      setScannerLang(langOpt.id);
+                      setShowLangPicker(false);
+                      if (isSpeaking) {
+                        speechService.stop();
+                        setIsSpeaking(false);
+                      }
+                    }}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-sky-500/15 border-sky-500 text-sky-200'
+                        : 'bg-slate-950/50 border-slate-800 text-slate-200 hover:bg-slate-800/80 hover:border-slate-700'
+                    }`}
+                  >
+                    <span>{langOpt.label}</span>
+                    {isSelected && <Check className="w-4 h-4 text-sky-400" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
