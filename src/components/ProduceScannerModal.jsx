@@ -25,9 +25,11 @@ import {
   STORAGE_CONDITIONS,
   analyzeImagePixels,
   captureVideoFrameDataUrl,
+  createThumbnailDataUrl,
   evaluateProduceStatus,
   loadDecayLog,
   saveDecayLogEntry,
+  deleteDecayLogEntry,
   clearDecayLog
 } from '../services/produceScannerEngine';
 import { SpeechService } from '../services/speechService';
@@ -340,6 +342,7 @@ export default function ProduceScannerModal({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [scanError, setScanError] = useState('');
   const [decayLog, setDecayLog] = useState(() => loadDecayLog());
+  const [showHistory, setShowHistory] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLiveScanning, setIsLiveScanning] = useState(false);
@@ -414,13 +417,44 @@ export default function ProduceScannerModal({
     }
   };
 
+  const saveScanToHistory = (analyzedMetrics, thumbUrl, customLabel) => {
+    const evalResult = evaluateProduceStatus({
+      metrics: analyzedMetrics,
+      categoryId,
+      storageId,
+      tempC,
+      humidityPct,
+      lang: scannerLang
+    });
+    const label =
+      (customLabel || basketLabel).trim() ||
+      (evalResult.category.label[scannerLang] || evalResult.category.label.english);
+    const entry = {
+      id: Date.now(),
+      timestamp: new Date().toISOString(),
+      label,
+      categoryId,
+      storageId,
+      imageDataUrl: thumbUrl,
+      metrics: analyzedMetrics,
+      score: evalResult.score,
+      status: evalResult.status,
+      windowText: evalResult.windowText,
+      tempC: evalResult.tempC,
+      humidityPct: evalResult.humidityPct
+    };
+    setDecayLog(saveDecayLogEntry(entry));
+  };
+
   const handleLockLiveScan = () => {
     if (!videoRef.current || videoRef.current.readyState < 2) return;
     try {
       const liveMetrics = analyzeImagePixels(videoRef.current, { centerCrop: true });
       const snapshot = captureVideoFrameDataUrl(videoRef.current);
+      const thumbUrl = createThumbnailDataUrl(videoRef.current, 320);
       setMetrics(liveMetrics);
       setImageUrl(snapshot);
+      saveScanToHistory(liveMetrics, thumbUrl);
     } catch {
       // ignore
     }
@@ -486,8 +520,10 @@ export default function ProduceScannerModal({
       img.onload = () => {
         try {
           const analyzed = analyzeImagePixels(img);
+          const thumbUrl = createThumbnailDataUrl(img, 320);
           setImageUrl(dataUrl);
           setMetrics(analyzed);
+          saveScanToHistory(analyzed, thumbUrl);
         } catch {
           setScanError('Could not analyze this image. Please try another clear photo.');
         } finally {
@@ -542,23 +578,8 @@ export default function ProduceScannerModal({
   };
 
   const handleSaveLog = () => {
-    if (!evaluation) return;
-    const label =
-      basketLabel.trim() ||
-      (evaluation.category.label[scannerLang] || evaluation.category.label.english);
-    const entry = {
-      id: Date.now(),
-      timestamp: new Date().toISOString(),
-      label,
-      categoryId,
-      score: evaluation.score,
-      status: evaluation.status,
-      windowText: evaluation.windowText,
-      tempC: evaluation.tempC,
-      humidityPct: evaluation.humidityPct
-    };
-    const updated = saveDecayLogEntry(entry);
-    setDecayLog(updated);
+    if (!evaluation || !metrics) return;
+    saveScanToHistory(metrics, imageUrl, basketLabel);
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 2500);
   };
@@ -603,6 +624,23 @@ export default function ProduceScannerModal({
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowHistory((v) => !v)}
+              title={ui.logTitle}
+              className={`relative inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                showHistory
+                  ? 'bg-sky-600/30 border-sky-500 text-sky-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500'
+              }`}
+            >
+              <History className="w-4 h-4 text-sky-400" />
+              {decayLog.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-sky-500 text-slate-950 text-[10px] font-black">
+                  {decayLog.length}
+                </span>
+              )}
+            </button>
             <div className="inline-flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1">
               <Languages className="w-3.5 h-3.5 text-sky-400" />
               <select
@@ -918,52 +956,87 @@ export default function ProduceScannerModal({
             </div>
           )}
 
-          {/* Decay Observation History */}
-          {decayLog.length > 0 && (
+          {/* Saved Photos / Recent Scans History (Deepr-style with per-item delete) */}
+          {(showHistory || decayLog.length > 0) && (
             <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-extrabold text-slate-200 flex items-center gap-1.5">
                   <History className="w-4 h-4 text-sky-400" />
-                  <span>{ui.logTitle}</span>
+                  <span>{ui.logTitle} ({decayLog.length})</span>
                 </h3>
-                <button
-                  type="button"
-                  onClick={() => setDecayLog(clearDecayLog())}
-                  className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-red-400 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>{ui.clear}</span>
-                </button>
+                {decayLog.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setDecayLog(clearDecayLog())}
+                    className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-red-400 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{ui.clear}</span>
+                  </button>
+                )}
               </div>
-              <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
-                {decayLog.map((item) => {
-                  const meta = getStatusMeta(item.status);
-                  const dateStr = new Date(item.timestamp).toLocaleString([], {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  });
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-bold text-white truncate">{item.label}</div>
-                        <div className="text-[11px] text-slate-400">
-                          {dateStr} • {item.tempC}°C / {item.humidityPct}% RH
+              {decayLog.length === 0 ? (
+                <p className="text-xs text-slate-400">No scanned or uploaded photos saved yet.</p>
+              ) : (
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  {decayLog.map((item) => {
+                    const meta = getStatusMeta(item.status);
+                    const dateStr = new Date(item.timestamp).toLocaleString([], {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    });
+                    return (
+                      <div
+                        key={item.id}
+                        onClick={() => {
+                          if (item.imageDataUrl) setImageUrl(item.imageDataUrl);
+                          if (item.metrics) setMetrics(item.metrics);
+                          if (item.categoryId) setCategoryId(item.categoryId);
+                          if (item.storageId) setStorageId(item.storageId);
+                          stopLiveScanner();
+                          setShowHistory(false);
+                        }}
+                        className="flex items-center justify-between gap-2.5 bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 rounded-xl px-2.5 py-2 text-xs transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {item.imageDataUrl && (
+                            <img
+                              src={item.imageDataUrl}
+                              alt={item.label}
+                              className="w-11 h-11 rounded-lg object-cover border border-slate-700 flex-shrink-0 bg-slate-950"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <div className="font-bold text-white truncate">{item.label}</div>
+                            <div className="text-[11px] text-slate-400 truncate">
+                              {dateStr} • {item.tempC}°C / {item.humidityPct}% RH
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold ${meta.badgeClass}`}>
+                            {item.score}/100
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDecayLog(deleteDecayLogEntry(item.id));
+                            }}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-950/40 transition-colors cursor-pointer"
+                            title="Delete saved scan"
+                            aria-label="Delete saved scan"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </div>
-                      <div className="text-right flex-shrink-0">
-                        <span className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold ${meta.badgeClass}`}>
-                          {item.score}/100
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>

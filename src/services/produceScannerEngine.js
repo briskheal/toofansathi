@@ -337,7 +337,22 @@ export function captureVideoFrameDataUrl(videoElement) {
   canvas.height = sh;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(videoElement, sx, sy, sw, sh, 0, 0, sw, sh);
-  return canvas.toDataURL('image/jpeg', 0.88);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+
+export function createThumbnailDataUrl(source, maxDim = 320) {
+  const srcWidth = source.videoWidth || source.naturalWidth || source.width || 320;
+  const srcHeight = source.videoHeight || source.naturalHeight || source.height || 240;
+  const ratio = Math.min(maxDim / srcWidth, maxDim / srcHeight, 1);
+  const w = Math.max(48, Math.round(srcWidth * ratio));
+  const h = Math.max(48, Math.round(srcHeight * ratio));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(source, 0, 0, w, h);
+  return canvas.toDataURL('image/jpeg', 0.72);
 }
 
 export function evaluateProduceStatus({
@@ -603,11 +618,29 @@ export function loadDecayLog() {
 
 export function saveDecayLogEntry(entry) {
   const existing = loadDecayLog();
-  const updated = [entry, ...existing].slice(0, 15);
+  const updated = [entry, ...existing.filter((item) => item.id !== entry.id)].slice(0, 15);
   try {
     localStorage.setItem(DECAY_LOG_KEY, JSON.stringify(updated));
   } catch {
-    // ignore storage quota errors
+    // If quota exceeded (e.g. too many thumbnails), drop oldest entries and retry
+    try {
+      const trimmed = updated.slice(0, 6);
+      localStorage.setItem(DECAY_LOG_KEY, JSON.stringify(trimmed));
+      return trimmed;
+    } catch {
+      // ignore
+    }
+  }
+  return updated;
+}
+
+export function deleteDecayLogEntry(id) {
+  const existing = loadDecayLog();
+  const updated = existing.filter((item) => item.id !== id);
+  try {
+    localStorage.setItem(DECAY_LOG_KEY, JSON.stringify(updated));
+  } catch {
+    // ignore
   }
   return updated;
 }
