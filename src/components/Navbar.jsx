@@ -14,8 +14,67 @@ export default function Navbar({
   activePage = 'overview',
   onSelectPage
 }) {
-  const [showDeeprGuide, setShowDeeprGuide] = useState(false);
+  const [hoveredGuideId, setHoveredGuideId] = useState(null);
   const t = getTranslation(selectedLang);
+
+  const pageGuides = {
+    overview: {
+      id: 'overview',
+      icon: Siren,
+      title: 'Overview — Live Alert & Storm Status',
+      howToUse:
+        'Select your area or enable GPS at the top to view current cyclone warnings, live wind/rain alerts, and active storm tracking.',
+      benefit:
+        'Gives you an instant safety verdict (Green / Yellow / Red) and distance to the nearest weather system before you step out.'
+    },
+    radar: {
+      id: 'radar',
+      icon: Map,
+      title: 'Live Radar — Interactive Storm & Rain Map',
+      howToUse:
+        'Tap Live Radar to inspect real-time satellite cloud movement, rainfall bands, and storm-track overlays around your coordinates.',
+      benefit:
+        'Helps you see exactly when rain or squalls will hit your route so you can plan travel and field work safely.'
+    },
+    forecast: {
+      id: 'forecast',
+      icon: Clock,
+      title: 'Forecast & Agro — Hourly & 16-Day Outlook',
+      howToUse:
+        'Browse the 24-hour timeline, multi-day weather trends, and agricultural advisories tailored to your selected location.',
+      benefit:
+        'Lets you schedule outdoor operations, crop protection, and visits days ahead with wind, gust, and rain probabilities.'
+    },
+    archive: {
+      id: 'archive',
+      icon: History,
+      title: 'Storm Archive — Past Cyclones & Patterns',
+      howToUse:
+        'Open Storm Archive to review historical cyclone tracks, landfall intensity, and seasonal impact records.',
+      benefit:
+        'Helps field teams and families compare current weather systems against past storms in your region.'
+    },
+    more: {
+      id: 'more',
+      icon: ShieldAlert,
+      title: 'Safety & More — Helplines, Checklists & Tools',
+      howToUse:
+        'Access emergency SOS numbers, cyclone preparedness checklists, 16-day visit planner, and offline PWA install options.',
+      benefit:
+        'Keeps critical emergency contacts and step-by-step safety checklists one tap away even during low network.'
+    },
+    deepr: {
+      id: 'deepr',
+      icon: ScanLine,
+      title: 'Deepr — Fine-Print & Dark-Pattern Scanner',
+      howToUse:
+        'Open Deepr and scan any paper contract with your Camera, upload a PDF or Screenshot, paste a Terms/Checkout Link, or paste text directly.',
+      benefit:
+        'Instantly exposes hidden auto-renewals, difficult cancellation hoops, surprise fees, and pre-checked add-ons—with 13-language translation and 1-tap cancel reminders.'
+    }
+  };
+
+  const activeGuide = hoveredGuideId ? pageGuides[hoveredGuideId] : null;
 
   const navItems = [
     {
@@ -152,7 +211,12 @@ export default function Navbar({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => onSelectPage(item.id)}
+                  onClick={() => {
+                    setHoveredGuideId(null);
+                    onSelectPage(item.id);
+                  }}
+                  onMouseEnter={() => setHoveredGuideId(item.id)}
+                  onFocus={() => setHoveredGuideId(item.id)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
                     isActive
                       ? 'bg-sky-500/20 text-sky-300 border-sky-500/60 shadow-sm'
@@ -166,8 +230,8 @@ export default function Navbar({
             })}
             <a
               href="/deepr/"
-              onMouseEnter={() => setShowDeeprGuide(true)}
-              onFocus={() => setShowDeeprGuide(true)}
+              onMouseEnter={() => setHoveredGuideId('deepr')}
+              onFocus={() => setHoveredGuideId('deepr')}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer border bg-slate-950/40 text-sky-300 border-sky-500/30 hover:bg-sky-500/20 hover:border-sky-400/60"
             >
               <ScanLine className="w-3.5 h-3.5 flex-shrink-0 text-sky-400" />
@@ -176,45 +240,54 @@ export default function Navbar({
           </nav>
         )}
 
-        {/* Deepr Hover Guide Box (matches container width, dismissible with X) */}
-        {showDeeprGuide && (
+        {/* Unified Hover Guide Box for all navigation buttons (dismissible with X) */}
+        {activeGuide && (
           <div className="mt-2.5 rounded-xl bg-slate-950/95 border border-sky-500/40 p-3.5 sm:p-4 shadow-xl shadow-sky-950/40 relative">
             <button
               type="button"
-              onClick={() => setShowDeeprGuide(false)}
+              onClick={() => setHoveredGuideId(null)}
               className="absolute top-2.5 right-2.5 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-              aria-label="Close Deepr guide"
+              aria-label="Close guide"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="flex items-start gap-2.5 pr-7">
               <div className="p-2 rounded-lg bg-sky-500/15 border border-sky-500/30 flex-shrink-0 mt-0.5">
-                <ScanLine className="w-4 h-4 text-sky-400" />
+                <activeGuide.icon className="w-4 h-4 text-sky-400" />
               </div>
               <div className="space-y-1.5 min-w-0">
                 <div className="text-xs sm:text-sm font-bold text-white">
-                  Deepr — Fine-Print &amp; Dark-Pattern Scanner
+                  {activeGuide.title}
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
-                  <strong>How to use:</strong> Open Deepr and scan any paper contract with your{' '}
-                  <strong>Camera</strong>, upload a <strong>PDF or Screenshot</strong>, paste a{' '}
-                  <strong>Terms / Checkout Link</strong>, or paste text directly.
+                  <strong>How to use:</strong> {activeGuide.howToUse}
                 </p>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  <strong>What you achieve:</strong> Instantly expose hidden auto-renewals,
-                  difficult cancellation hoops, surprise fees, and pre-checked add-ons before you
-                  agree—translate results into 13 languages, and save 1-tap calendar reminders so
-                  you never miss a cancel window.
+                  <strong>What you achieve:</strong> {activeGuide.benefit}
                 </p>
                 <div className="pt-1">
-                  <a
-                    href="/deepr/"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition-colors"
-                  >
-                    <span>Open Deepr Scanner</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
+                  {activeGuide.id === 'deepr' ? (
+                    <a
+                      href="/deepr/"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition-colors"
+                    >
+                      <span>Open Deepr Scanner</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectPage(activeGuide.id);
+                        setHoveredGuideId(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <span>Go to {activeGuide.title.split(' — ')[0]}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
