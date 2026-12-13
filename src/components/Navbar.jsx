@@ -1,5 +1,5 @@
 import React from 'react';
-import { Radio, Wifi, WifiOff, PhoneCall, ShieldAlert, Tv, Siren, Map, Clock, History } from 'lucide-react';
+import { Radio, Wifi, WifiOff, PhoneCall, ShieldAlert, Tv, Siren, Map, Clock, History, ScanLine } from 'lucide-react';
 import { getTranslation } from '../data/translations';
 
 export default function Navbar({
@@ -163,6 +163,14 @@ export default function Navbar({
                 </button>
               );
             })}
+            <a
+              href="/deepr/"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer border bg-slate-950/40 text-sky-300 border-sky-500/30 hover:bg-sky-500/20 hover:border-sky-400/60"
+              title="Open Deepr — Fine-Print & Trap Scanner"
+            >
+              <ScanLine className="w-3.5 h-3.5 flex-shrink-0 text-sky-400" />
+              <span>Deepr</span>
+            </a>
           </nav>
         )}
       </div>

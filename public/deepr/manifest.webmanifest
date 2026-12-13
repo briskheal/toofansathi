@@ -1,0 +1,27 @@
+{
+  "name": "Deepr — Fine-Print & Dark-Pattern Scanner",
+  "short_name": "Deepr",
+  "description": "Scan contracts, receipts, PDFs, and checkout screenshots to expose hidden traps and dark patterns before you agree.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
