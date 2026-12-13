@@ -38,6 +38,7 @@ export default function App() {
   const [selectedDistrictId, setSelectedDistrictId] = useState('puri');
   const [customGpsLocation, setCustomGpsLocation] = useState(null);
   const [isDistrictPickerOpen, setIsDistrictPickerOpen] = useState(false);
+  const [activeGuideId, setActiveGuideId] = useState(null);
   const [selectedStormId, setSelectedStormId] = useState('BOB-01-2026');
   const [autoSelectNearestStorm, setAutoSelectNearestStorm] = useState(true);
 
@@ -387,6 +388,8 @@ export default function App() {
         onOpenWelcome={() => setShowWelcomeSplash(true)}
         activePage={activePage}
         onSelectPage={navigateToPage}
+        hoveredGuideId={activeGuideId}
+        setHoveredGuideId={setActiveGuideId}
       />
 
       {/* Main Field Dashboard */}
@@ -696,6 +699,10 @@ export default function App() {
         activePage={activePage}
         onSelectPage={navigateToPage}
         selectedLang={selectedLang}
+        onOpenGuide={(id) => {
+          setActiveGuideId(id);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
 
       {/* Modals */}

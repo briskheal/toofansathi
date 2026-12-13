@@ -1,7 +1,28 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Siren, Map, Clock, History, LayoutGrid, ScanLine } from 'lucide-react';
 
-export default function BottomNav({ activePage, onSelectPage, selectedLang = 'english' }) {
+export default function BottomNav({
+  activePage,
+  onSelectPage,
+  selectedLang = 'english',
+  onOpenGuide
+}) {
+  const holdTimerRef = useRef(null);
+  const didLongPressRef = useRef(false);
+
+  const startHold = (id) => {
+    didLongPressRef.current = false;
+    if (!onOpenGuide) return;
+    clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = setTimeout(() => {
+      didLongPressRef.current = true;
+      onOpenGuide(id);
+    }, 380);
+  };
+
+  const cancelHold = () => {
+    clearTimeout(holdTimerRef.current);
+  };
   const isOdia = selectedLang === 'odia';
   const isHindi = selectedLang === 'hindi';
 
@@ -43,8 +64,18 @@ export default function BottomNav({ activePage, onSelectPage, selectedLang = 'en
             <button
               key={tab.id}
               type="button"
-              onClick={() => onSelectPage(tab.id)}
-              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
+              onTouchStart={() => startHold(tab.id)}
+              onTouchEnd={cancelHold}
+              onTouchCancel={cancelHold}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={() => {
+                if (didLongPressRef.current) {
+                  didLongPressRef.current = false;
+                  return;
+                }
+                onSelectPage(tab.id);
+              }}
+              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all select-none ${
                 isActive
                   ? 'text-sky-400 font-bold bg-sky-950/60'
                   : 'text-slate-400 hover:text-slate-200'
@@ -57,8 +88,18 @@ export default function BottomNav({ activePage, onSelectPage, selectedLang = 'en
         })}
         <a
           href="/deepr/"
-          className="flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all text-sky-300 hover:text-sky-200 hover:bg-sky-950/40"
-          title="Open Deepr — Fine-Print & Trap Scanner"
+          onTouchStart={() => startHold('deepr')}
+          onTouchEnd={cancelHold}
+          onTouchCancel={cancelHold}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={(e) => {
+            if (didLongPressRef.current) {
+              e.preventDefault();
+              didLongPressRef.current = false;
+            }
+          }}
+          className="flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all text-sky-300 hover:text-sky-200 hover:bg-sky-950/40 select-none"
+          title="Hold to view guide, tap to open Deepr"
         >
           <ScanLine className="w-5 h-5 text-sky-400" />
           <span className="text-[10px] mt-0.5 font-semibold">Deepr</span>

@@ -12,9 +12,13 @@ export default function Navbar({
   onOpenLiveTv,
   onOpenWelcome,
   activePage = 'overview',
-  onSelectPage
+  onSelectPage,
+  hoveredGuideId: controlledGuideId,
+  setHoveredGuideId: setControlledGuideId
 }) {
-  const [hoveredGuideId, setHoveredGuideId] = useState(null);
+  const [internalGuideId, setInternalGuideId] = useState(null);
+  const hoveredGuideId = controlledGuideId !== undefined ? controlledGuideId : internalGuideId;
+  const setHoveredGuideId = setControlledGuideId || setInternalGuideId;
   const t = getTranslation(selectedLang);
 
   const pageGuides = {
@@ -196,19 +200,20 @@ export default function Navbar({
               <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0" />
             </button>
 
-            {/* Mobile Guide Toggle (? button) */}
+            {/* Mobile Guide Toggle (? Guide button) */}
             <button
               type="button"
               onClick={() => setHoveredGuideId((prev) => (prev ? null : activePage || 'overview'))}
-              className={`sm:hidden p-1.5 rounded-lg border transition-colors flex-shrink-0 flex items-center justify-center ${
+              className={`sm:hidden px-2 py-1.5 rounded-lg border transition-colors flex-shrink-0 flex items-center gap-1 text-[11px] font-bold ${
                 hoveredGuideId
                   ? 'bg-sky-500/20 text-sky-300 border-sky-500/60'
-                  : 'bg-slate-800 hover:bg-slate-700 text-sky-400 border-slate-700'
+                  : 'bg-slate-800 hover:bg-slate-700 text-sky-300 border-slate-700'
               }`}
               aria-label="How to use buttons"
               title="How to use buttons"
             >
-              <HelpCircle className="w-4 h-4 flex-shrink-0" />
+              <HelpCircle className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>Guide</span>
             </button>
           </div>
         </div>
