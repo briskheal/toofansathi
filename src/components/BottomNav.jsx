@@ -5,7 +5,8 @@ export default function BottomNav({
   activePage,
   onSelectPage,
   selectedLang = 'english',
-  onOpenGuide
+  onOpenGuide,
+  onCloseGuide
 }) {
   const holdTimerRef = useRef(null);
   const didLongPressRef = useRef(false);
@@ -17,11 +18,17 @@ export default function BottomNav({
     holdTimerRef.current = setTimeout(() => {
       didLongPressRef.current = true;
       onOpenGuide(id);
-    }, 380);
+    }, 350);
   };
 
-  const cancelHold = () => {
+  const endHold = () => {
     clearTimeout(holdTimerRef.current);
+    if (didLongPressRef.current) {
+      onCloseGuide?.();
+      setTimeout(() => {
+        didLongPressRef.current = false;
+      }, 60);
+    }
   };
   const isOdia = selectedLang === 'odia';
   const isHindi = selectedLang === 'hindi';
@@ -65,8 +72,8 @@ export default function BottomNav({
               key={tab.id}
               type="button"
               onTouchStart={() => startHold(tab.id)}
-              onTouchEnd={cancelHold}
-              onTouchCancel={cancelHold}
+              onTouchEnd={endHold}
+              onTouchCancel={endHold}
               onContextMenu={(e) => e.preventDefault()}
               onClick={() => {
                 if (didLongPressRef.current) {
@@ -89,8 +96,8 @@ export default function BottomNav({
         <a
           href="/deepr/"
           onTouchStart={() => startHold('deepr')}
-          onTouchEnd={cancelHold}
-          onTouchCancel={cancelHold}
+          onTouchEnd={endHold}
+          onTouchCancel={endHold}
           onContextMenu={(e) => e.preventDefault()}
           onClick={(e) => {
             if (didLongPressRef.current) {

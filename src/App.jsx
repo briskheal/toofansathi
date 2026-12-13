@@ -703,6 +703,7 @@ export default function App() {
           setActiveGuideId(id);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
+        onCloseGuide={() => setActiveGuideId(null)}
       />
 
       {/* Modals */}
