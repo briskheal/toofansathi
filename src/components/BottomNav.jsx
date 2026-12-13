@@ -1,5 +1,5 @@
 import React from 'react';
-import { Siren, Map, Clock, History, LayoutGrid } from 'lucide-react';
+import { Siren, Map, Clock, History, LayoutGrid, ScanLine } from 'lucide-react';
 
 export default function BottomNav({ activePage, onSelectPage, selectedLang = 'english' }) {
   const isOdia = selectedLang === 'odia';
@@ -44,7 +44,7 @@ export default function BottomNav({ activePage, onSelectPage, selectedLang = 'en
               key={tab.id}
               type="button"
               onClick={() => onSelectPage(tab.id)}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all ${
+              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
                 isActive
                   ? 'text-sky-400 font-bold bg-sky-950/60'
                   : 'text-slate-400 hover:text-slate-200'
@@ -55,6 +55,14 @@ export default function BottomNav({ activePage, onSelectPage, selectedLang = 'en
             </button>
           );
         })}
+        <a
+          href="/deepr/"
+          className="flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all text-sky-300 hover:text-sky-200 hover:bg-sky-950/40"
+          title="Open Deepr — Fine-Print & Trap Scanner"
+        >
+          <ScanLine className="w-5 h-5 text-sky-400" />
+          <span className="text-[10px] mt-0.5 font-semibold">Deepr</span>
+        </a>
       </div>
     </nav>
   );
