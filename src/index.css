@@ -321,3 +321,23 @@ html, body {
   background-color: rgba(30, 41, 59, 1) !important;
   color: #38bdf8 !important;
 }
+
+/* Produce Scanner sweeping laser line */
+@keyframes scan-sweep {
+  0% {
+    top: 8%;
+    opacity: 0.75;
+  }
+  50% {
+    top: 88%;
+    opacity: 1;
+  }
+  100% {
+    top: 8%;
+    opacity: 0.75;
+  }
+}
+
+.animate-scan-sweep {
+  animation: scan-sweep 2.2s ease-in-out infinite;
+}

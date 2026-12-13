@@ -15,13 +15,16 @@ import {
   Trash2,
   BookmarkPlus,
   RotateCcw,
-  Languages
+  Languages,
+  ScanLine,
+  RefreshCw
 } from 'lucide-react';
 import {
   SCANNER_LANGUAGES,
   PRODUCE_CATEGORIES,
   STORAGE_CONDITIONS,
   analyzeImagePixels,
+  captureVideoFrameDataUrl,
   evaluateProduceStatus,
   loadDecayLog,
   saveDecayLogEntry,
@@ -34,9 +37,12 @@ const UI_COPY = {
     title: 'Vegetable Basket Freshness & Decay Scanner',
     subtitle: 'Offline camera check • Shelf-life window & decay guidance for farmers',
     weatherLabel: 'Local Weather Factor:',
-    scanBtn: 'Scan with Camera',
-    uploadBtn: 'Upload Basket Photo',
-    tip: 'Tip: Take the photo in daylight and spread the top layer slightly so bruised or wet spots are clearly visible.',
+    scanBtn: 'Live Basket Scan',
+    uploadBtn: 'Upload / Photo',
+    lockScanBtn: 'Lock & Save Report',
+    stopScanBtn: 'Stop Scan',
+    scanningHint: 'Hold produce inside the green frame — scanning live...',
+    tip: 'Tip: Point the live scanner box directly at the vegetables in daylight (avoid dark background around the edges).',
     produceLabel: 'Produce / Basket Type',
     storageLabel: 'Storage Condition',
     analyzing: 'Analyzing produce freshness & decay...',
@@ -62,9 +68,12 @@ const UI_COPY = {
     title: 'सब्ज़ी टोकरी स्कैनर (ताज़गी व सड़न जांच)',
     subtitle: 'ऑफलाइन कैमरा जांच • किसानों के लिए उपयोग व मंडी बिक्री सलाह',
     weatherLabel: 'स्थानीय मौसम प्रभाव:',
-    scanBtn: 'कैमरे से फोटो लें',
-    uploadBtn: 'गैलरी से चुनें',
-    tip: 'सुझाव: अच्छी रोशनी में टोकरी के ऊपर की सब्ज़ियों को हल्का फैलाकर फोटो लें ताकि दबी या खराब सब्ज़ी साफ दिखे।',
+    scanBtn: 'लाइव टोकरी स्कैन',
+    uploadBtn: 'फोटो चुनें',
+    lockScanBtn: 'स्कैन लॉक करें व रिपोर्ट देखें',
+    stopScanBtn: 'बंद करें',
+    scanningHint: 'सब्ज़ी को हरे बॉक्स के अंदर रखें — लाइव स्कैन जारी है...',
+    tip: 'सुझाव: लाइव स्कैनर बॉक्स को सीधे सब्ज़ियों पर रखें ताकि आसपास का अंधेरा बैकग्राउंड न आए।',
     produceLabel: 'सब्ज़ी का प्रकार चुनें',
     storageLabel: 'भंडारण की स्थिति',
     analyzing: 'फोटो की जांच की जा रही है...',
@@ -90,9 +99,12 @@ const UI_COPY = {
     title: 'ପରିବା ଟୋକେଇ ସ୍କାନର୍ (ତାଜାପଣ ଓ ପଚିବା ଯାଞ୍ଚ)',
     subtitle: 'ଅଫଲାଇନ୍ କ୍ୟାମେରା ଯାଞ୍ଚ • ଚାଷୀଙ୍କ ପାଇଁ ବ୍ୟବହାର ଓ ବିକ୍ରୟ ସମୟ ସୂଚନା',
     weatherLabel: 'ସ୍ଥାନୀୟ ପାଣିପାଗ ପ୍ରଭାବ:',
-    scanBtn: 'କ୍ୟାମେରାରେ ଫଟୋ ନିଅନ୍ତୁ',
-    uploadBtn: 'ଗ୍ୟାଲେରୀରୁ ଅପଲୋଡ୍',
-    tip: 'ଟିପ୍ସ: ଭଲ ଆଲୋକରେ ଟୋକେଇର ଉପର ଅଂଶକୁ ଟିକେ ଖୋଲି ଫଟୋ ଉଠାନ୍ତୁ, ଯେପରି ଦବିଯାଇଥିବା ବା ପଚିଥିବା ପରିବା ସ୍ପଷ୍ଟ ଦେଖାଯିବ।',
+    scanBtn: 'ଲାଇଭ୍ ଟୋକେଇ ସ୍କାନ୍',
+    uploadBtn: 'ଫଟୋ ଅପଲୋଡ୍',
+    lockScanBtn: 'ସ୍କାନ୍ ଲକ୍ କରି ରିପୋର୍ଟ ଦେଖନ୍ତୁ',
+    stopScanBtn: 'ବନ୍ଦ କରନ୍ତୁ',
+    scanningHint: 'ପରିବାକୁ ସବୁଜ ବକ୍ସ ଭିତରେ ରଖନ୍ତୁ — ଲାଇଭ୍ ସ୍କାନ୍ ଚାଲିଛି...',
+    tip: 'ଟିପ୍ସ: ଲାଇଭ୍ ସ୍କାନର୍ ବକ୍ସକୁ ସିଧାସଳଖ ପରିବା ଉପରେ ରଖନ୍ତୁ।',
     produceLabel: 'ପରିବା ପ୍ରକାର ବାଛନ୍ତୁ',
     storageLabel: 'ରଖିବାର ଅବସ୍ଥା',
     analyzing: 'ଫଟୋ ବିଶ୍ଳେଷଣ ଚାଲିଛି...',
@@ -330,28 +342,116 @@ export default function ProduceScannerModal({
   const [decayLog, setDecayLog] = useState(() => loadDecayLog());
   const [savedToast, setSavedToast] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isLiveScanning, setIsLiveScanning] = useState(false);
+  const [facingMode, setFacingMode] = useState('environment');
 
-  const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const scanIntervalRef = useRef(null);
   const speechRef = useRef(null);
 
   useEffect(() => {
     setScannerLang(selectedLang);
   }, [selectedLang]);
 
+  const stopLiveScanner = () => {
+    if (scanIntervalRef.current) {
+      clearInterval(scanIntervalRef.current);
+      scanIntervalRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setIsLiveScanning(false);
+  };
+
+  const startLiveScanner = async (requestedFacing = facingMode) => {
+    setScanError('');
+    if (!navigator.mediaDevices?.getUserMedia) {
+      galleryInputRef.current?.click();
+      return;
+    }
+    stopLiveScanner();
+    setImageUrl('');
+    setMetrics(null);
+    setSavedToast(false);
+    setIsLiveScanning(true);
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: requestedFacing },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      scanIntervalRef.current = setInterval(() => {
+        if (videoRef.current && videoRef.current.readyState >= 2) {
+          try {
+            const liveMetrics = analyzeImagePixels(videoRef.current, { centerCrop: true });
+            setMetrics(liveMetrics);
+          } catch {
+            // ignore transient frame read errors
+          }
+        }
+      }, 600);
+    } catch {
+      stopLiveScanner();
+      setScanError(
+        'Camera permission denied or unavailable. You can still upload or capture a photo using "Upload / Photo".'
+      );
+    }
+  };
+
+  const handleLockLiveScan = () => {
+    if (!videoRef.current || videoRef.current.readyState < 2) return;
+    try {
+      const liveMetrics = analyzeImagePixels(videoRef.current, { centerCrop: true });
+      const snapshot = captureVideoFrameDataUrl(videoRef.current);
+      setMetrics(liveMetrics);
+      setImageUrl(snapshot);
+    } catch {
+      // ignore
+    }
+    stopLiveScanner();
+  };
+
+  const handleFlipCamera = () => {
+    const nextFacing = facingMode === 'environment' ? 'user' : 'environment';
+    setFacingMode(nextFacing);
+    if (isLiveScanning) {
+      startLiveScanner(nextFacing);
+    }
+  };
+
   const tempC = weatherData?.current?.temperature_2m ?? 29;
   const humidityPct = weatherData?.current?.relative_humidity_2m ?? 72;
   const ui = UI_COPY[scannerLang] || UI_COPY.english;
 
   useEffect(() => {
-    if (!isOpen && speechRef.current) {
-      speechRef.current.stop();
-      setIsSpeaking(false);
+    if (!isOpen) {
+      stopLiveScanner();
+      if (speechRef.current) {
+        speechRef.current.stop();
+        setIsSpeaking(false);
+      }
     }
   }, [isOpen]);
 
   useEffect(() => {
     return () => {
+      stopLiveScanner();
       if (speechRef.current) {
         speechRef.current.stop();
       }
@@ -551,14 +651,6 @@ export default function ProduceScannerModal({
 
           {/* Camera / Upload Controls */}
           <input
-            ref={cameraInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          <input
             ref={galleryInputRef}
             type="file"
             accept="image/*"
@@ -569,21 +661,93 @@ export default function ProduceScannerModal({
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={() => cameraInputRef.current?.click()}
-              className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-900/30 active:scale-[0.99] transition-all cursor-pointer"
+              onClick={() => (isLiveScanning ? stopLiveScanner() : startLiveScanner())}
+              className={`flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-bold text-xs sm:text-sm shadow-lg active:scale-[0.99] transition-all cursor-pointer ${
+                isLiveScanning
+                  ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-900/30'
+                  : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-900/30'
+              }`}
             >
-              <Camera className="w-4 h-4" />
-              <span>{ui.scanBtn}</span>
+              <ScanLine className="w-4 h-4" />
+              <span>{isLiveScanning ? (ui.stopScanBtn || 'Stop Scan') : ui.scanBtn}</span>
             </button>
             <button
               type="button"
-              onClick={() => galleryInputRef.current?.click()}
+              onClick={() => {
+                stopLiveScanner();
+                galleryInputRef.current?.click();
+              }}
               className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs sm:text-sm active:scale-[0.99] transition-all cursor-pointer"
             >
               <Upload className="w-4 h-4 text-sky-400" />
               <span>{ui.uploadBtn}</span>
             </button>
           </div>
+
+          {/* Live Scanner Viewfinder */}
+          {isLiveScanning && (
+            <div className="relative rounded-2xl overflow-hidden border-2 border-emerald-500/70 bg-black shadow-2xl">
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-64 sm:h-72 object-cover"
+              />
+
+              {/* Target Frame Overlay + Sweeping Laser Line */}
+              <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                <div className="relative w-[68%] h-[68%] border border-emerald-400/40 rounded-xl shadow-[0_0_0_9999px_rgba(2,6,23,0.48)]">
+                  {/* Corner Brackets */}
+                  <span className="absolute -top-0.5 -left-0.5 w-5 h-5 border-t-4 border-l-4 border-emerald-400 rounded-tl-md" />
+                  <span className="absolute -top-0.5 -right-0.5 w-5 h-5 border-t-4 border-r-4 border-emerald-400 rounded-tr-md" />
+                  <span className="absolute -bottom-0.5 -left-0.5 w-5 h-5 border-b-4 border-l-4 border-emerald-400 rounded-bl-md" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 border-b-4 border-r-4 border-emerald-400 rounded-br-md" />
+                  {/* Sweeping Laser */}
+                  <div className="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_10px_#34d399] animate-scan-sweep" />
+                </div>
+              </div>
+
+              {/* Top Controls */}
+              <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                <span className="px-2.5 py-1 rounded-full bg-slate-950/80 border border-emerald-500/40 text-[10px] font-bold text-emerald-300 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                  {ui.scanningHint || 'Scanning live...'}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleFlipCamera}
+                  className="p-2 rounded-xl bg-slate-950/80 border border-slate-700 text-slate-200 hover:text-white cursor-pointer"
+                  title="Flip Camera"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Live Score HUD + Lock Button */}
+              <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-2">
+                {evaluation && statusMeta ? (
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-extrabold ${statusMeta.badgeClass}`}>
+                      <statusMeta.Icon className="w-3 h-3" />
+                      {statusMeta.title}
+                    </span>
+                    <span className="text-sm font-black text-white">{evaluation.score}/100</span>
+                  </div>
+                ) : (
+                  <span className="text-xs text-slate-300 font-semibold">Initializing scanner...</span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLockLiveScan}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex-shrink-0 cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>{ui.lockScanBtn || 'Lock & Save Report'}</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           <p className="text-[11px] text-slate-400 leading-relaxed">{ui.tip}</p>
 

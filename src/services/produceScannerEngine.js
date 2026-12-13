@@ -238,17 +238,31 @@ export const STORAGE_CONDITIONS = [
 
 const DECAY_LOG_KEY = 'toofansathi_produce_decay_log_v1';
 
-export function analyzeImagePixels(imgElement) {
-  const MAX_DIM = 160;
-  const ratio = Math.min(MAX_DIM / imgElement.naturalWidth, MAX_DIM / imgElement.naturalHeight, 1);
-  const width = Math.max(32, Math.round(imgElement.naturalWidth * ratio));
-  const height = Math.max(32, Math.round(imgElement.naturalHeight * ratio));
+export function analyzeImagePixels(source, options = {}) {
+  const { centerCrop = true } = options;
+  const srcWidth = source.videoWidth || source.naturalWidth || source.width || 0;
+  const srcHeight = source.videoHeight || source.naturalHeight || source.height || 0;
+  if (!srcWidth || !srcHeight) {
+    throw new Error('Invalid image or video frame');
+  }
+
+  // Crop to the center 65% target zone when scanning to ignore desk/floor background
+  const cropRatio = centerCrop ? 0.65 : 1;
+  const sx = Math.round(((1 - cropRatio) / 2) * srcWidth);
+  const sy = Math.round(((1 - cropRatio) / 2) * srcHeight);
+  const sw = Math.max(32, Math.round(srcWidth * cropRatio));
+  const sh = Math.max(32, Math.round(srcHeight * cropRatio));
+
+  const MAX_DIM = 140;
+  const ratio = Math.min(MAX_DIM / sw, MAX_DIM / sh, 1);
+  const width = Math.max(32, Math.round(sw * ratio));
+  const height = Math.max(32, Math.round(sh * ratio));
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(imgElement, 0, 0, width, height);
+  ctx.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
 
   const { data } = ctx.getImageData(0, 0, width, height);
   const totalPixels = width * height;
@@ -271,13 +285,31 @@ export function analyzeImagePixels(imgElement) {
     const sat = max === 0 ? 0 : delta / max;
     saturationSum += sat;
 
-    if (brightness < 58 && (r >= b || delta < 25)) {
-      darkRotCount++;
-    } else if (brightness > 178 && sat < 0.14) {
+    // Healthy purple/violet skin (e.g. brinjal/eggplant, purple cabbage)
+    const isHealthyPurple = r > g + 12 && b > g + 8 && sat > 0.18 && brightness >= 32;
+    // Healthy green produce (leafy greens, okra, chillies, stems)
+    const isHealthyGreen = g >= r && g > b + 8 && sat > 0.16 && brightness >= 35;
+    // Healthy red/orange produce (tomato, carrot, red chilli)
+    const isHealthyRedOrange = r > g + 25 && r > b + 25 && sat > 0.32 && brightness >= 45;
+
+    if (isHealthyPurple || isHealthyGreen || isHealthyRedOrange) {
+      vibrantHealthyCount++;
+    }
+    // White-gray fuzzy mold or slimy pale patches (high brightness, very low saturation)
+    else if (brightness > 185 && sat < 0.13) {
       moldPatchCount++;
-    } else if (r > 135 && g > 110 && b < 95 && r >= g * 0.9 && sat >= 0.22) {
+    }
+    // Dull brown/black necrotic rot or heavy bruising (low brightness AND low-to-muddy saturation, or brownish r>g>b)
+    else if (
+      (brightness < 44 && sat < 0.25) ||
+      (brightness < 75 && r > g && g >= b && sat >= 0.15 && sat < 0.45 && r - g < 35)
+    ) {
+      darkRotCount++;
+    }
+    // Yellowing / chlorosis / overripe wilt
+    else if (r > 135 && g > 110 && b < 95 && r >= g * 0.88 && sat >= 0.22) {
       yellowWiltCount++;
-    } else if (sat > 0.25 && brightness >= 60) {
+    } else if (sat > 0.22 && brightness >= 55) {
       vibrantHealthyCount++;
     }
   }
@@ -289,6 +321,23 @@ export function analyzeImagePixels(imgElement) {
     moldPct: Math.round((moldPatchCount / totalPixels) * 100),
     avgSaturation: Math.round((saturationSum / totalPixels) * 100)
   };
+}
+
+export function captureVideoFrameDataUrl(videoElement) {
+  const srcWidth = videoElement.videoWidth || 640;
+  const srcHeight = videoElement.videoHeight || 480;
+  const cropRatio = 0.72;
+  const sx = Math.round(((1 - cropRatio) / 2) * srcWidth);
+  const sy = Math.round(((1 - cropRatio) / 2) * srcHeight);
+  const sw = Math.max(64, Math.round(srcWidth * cropRatio));
+  const sh = Math.max(64, Math.round(srcHeight * cropRatio));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = sw;
+  canvas.height = sh;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(videoElement, sx, sy, sw, sh, 0, 0, sw, sh);
+  return canvas.toDataURL('image/jpeg', 0.88);
 }
 
 export function evaluateProduceStatus({
