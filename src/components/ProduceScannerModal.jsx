@@ -32,7 +32,7 @@ import {
   deleteDecayLogEntry,
   clearDecayLog
 } from '../services/produceScannerEngine';
-import { SpeechService } from '../services/speechService';
+import { speechService } from '../services/speechService';
 
 const UI_COPY = {
   english: {
@@ -352,7 +352,6 @@ export default function ProduceScannerModal({
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const scanIntervalRef = useRef(null);
-  const speechRef = useRef(null);
 
   useEffect(() => {
     setScannerLang(selectedLang);
@@ -476,19 +475,15 @@ export default function ProduceScannerModal({
   useEffect(() => {
     if (!isOpen) {
       stopLiveScanner();
-      if (speechRef.current) {
-        speechRef.current.stop();
-        setIsSpeaking(false);
-      }
+      speechService.stop();
+      setIsSpeaking(false);
     }
   }, [isOpen]);
 
   useEffect(() => {
     return () => {
       stopLiveScanner();
-      if (speechRef.current) {
-        speechRef.current.stop();
-      }
+      speechService.stop();
     };
   }, []);
 
@@ -586,20 +581,22 @@ export default function ProduceScannerModal({
 
   const handleToggleSpeak = () => {
     if (!evaluation) return;
-    if (!speechRef.current) {
-      speechRef.current = new SpeechService();
-    }
     if (isSpeaking) {
-      speechRef.current.stop();
+      speechService.stop();
       setIsSpeaking(false);
       return;
     }
     const statusLabel = getStatusMeta(evaluation.status).title;
     const script = `${statusLabel}. ${evaluation.windowText}. ${evaluation.instructions.join(' ')}`;
-    setIsSpeaking(true);
-    speechRef.current.speak(script, scannerLang, {
-      onEnd: () => setIsSpeaking(false)
-    });
+    const started = speechService.speakFullMessage(
+      script,
+      scannerLang,
+      null,
+      () => setIsSpeaking(false)
+    );
+    if (started) {
+      setIsSpeaking(true);
+    }
   };
 
   const statusMeta = evaluation ? getStatusMeta(evaluation.status) : null;

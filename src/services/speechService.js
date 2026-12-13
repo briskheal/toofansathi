@@ -170,6 +170,7 @@ export class SpeechService {
     else if (this.currentLang === 'tamil') langCode = 'ta-IN';
     else if (this.currentLang === 'malayalam') langCode = 'ml-IN';
     else if (this.currentLang === 'kannada') langCode = 'kn-IN';
+    else if (this.currentLang === 'marathi') langCode = 'mr-IN';
     else langCode = 'en-IN';
 
     utterance.lang = langCode;
