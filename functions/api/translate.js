@@ -31,11 +31,18 @@ async function translateSingle(text, targetLang) {
   return data[0].map((chunk) => (Array.isArray(chunk) ? chunk[0] : '')).join('');
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
-}
+export async function onRequest(context) {
+  const method = context.request.method.toUpperCase();
+  if (method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+  if (method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Use POST with { targetLang, texts }' }), {
+      status: 405,
+      headers: CORS_HEADERS
+    });
+  }
 
-export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
     const targetLang = String(body?.targetLang || 'hi').trim();
