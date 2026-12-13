@@ -1,5 +1,5 @@
-import React from 'react';
-import { Radio, Wifi, WifiOff, PhoneCall, ShieldAlert, Tv, Siren, Map, Clock, History, ScanLine } from 'lucide-react';
+import React, { useState } from 'react';
+import { Radio, Wifi, WifiOff, PhoneCall, ShieldAlert, Tv, Siren, Map, Clock, History, ScanLine, X, ArrowRight } from 'lucide-react';
 import { getTranslation } from '../data/translations';
 
 export default function Navbar({
@@ -14,6 +14,7 @@ export default function Navbar({
   activePage = 'overview',
   onSelectPage
 }) {
+  const [showDeeprGuide, setShowDeeprGuide] = useState(false);
   const t = getTranslation(selectedLang);
 
   const navItems = [
@@ -165,13 +166,59 @@ export default function Navbar({
             })}
             <a
               href="/deepr/"
+              onMouseEnter={() => setShowDeeprGuide(true)}
+              onFocus={() => setShowDeeprGuide(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer border bg-slate-950/40 text-sky-300 border-sky-500/30 hover:bg-sky-500/20 hover:border-sky-400/60"
-              title="Open Deepr — Fine-Print & Trap Scanner"
             >
               <ScanLine className="w-3.5 h-3.5 flex-shrink-0 text-sky-400" />
               <span>Deepr</span>
             </a>
           </nav>
+        )}
+
+        {/* Deepr Hover Guide Box (matches container width, dismissible with X) */}
+        {showDeeprGuide && (
+          <div className="mt-2.5 rounded-xl bg-slate-950/95 border border-sky-500/40 p-3.5 sm:p-4 shadow-xl shadow-sky-950/40 relative">
+            <button
+              type="button"
+              onClick={() => setShowDeeprGuide(false)}
+              className="absolute top-2.5 right-2.5 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label="Close Deepr guide"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-start gap-2.5 pr-7">
+              <div className="p-2 rounded-lg bg-sky-500/15 border border-sky-500/30 flex-shrink-0 mt-0.5">
+                <ScanLine className="w-4 h-4 text-sky-400" />
+              </div>
+              <div className="space-y-1.5 min-w-0">
+                <div className="text-xs sm:text-sm font-bold text-white">
+                  Deepr — Fine-Print &amp; Dark-Pattern Scanner
+                </div>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  <strong>How to use:</strong> Open Deepr and scan any paper contract with your{' '}
+                  <strong>Camera</strong>, upload a <strong>PDF or Screenshot</strong>, paste a{' '}
+                  <strong>Terms / Checkout Link</strong>, or paste text directly.
+                </p>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  <strong>What you achieve:</strong> Instantly expose hidden auto-renewals,
+                  difficult cancellation hoops, surprise fees, and pre-checked add-ons before you
+                  agree—translate results into 13 languages, and save 1-tap calendar reminders so
+                  you never miss a cancel window.
+                </p>
+                <div className="pt-1">
+                  <a
+                    href="/deepr/"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition-colors"
+                  >
+                    <span>Open Deepr Scanner</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </header>
