@@ -1,5 +1,5 @@
 import React from 'react';
-import { PhoneCall, ShieldAlert, Calendar, Tv, Crown, ArrowRight, Compass, CheckCircle2 } from 'lucide-react';
+import { PhoneCall, ShieldAlert, Calendar, Tv, Crown, ArrowRight, Compass, CheckCircle2, Sprout } from 'lucide-react';
 import PwaInstallPrompt from './PwaInstallPrompt';
 
 export default function SafetyAndMorePage({
@@ -9,6 +9,7 @@ export default function SafetyAndMorePage({
   onOpenSafety,
   onOpenTravelPlanner,
   onOpenLiveTv,
+  onOpenProduceScanner,
   onOpenPro
 }) {
   const isOdia = selectedLang === 'odia';
@@ -70,6 +71,46 @@ export default function SafetyAndMorePage({
       iconColor: 'text-rose-400 bg-rose-500/15 border-rose-500/30',
       actionLabel: isOdia ? 'ଲାଇଭ୍ ଦେଖନ୍ତୁ' : isHindi ? 'लाइव देखें' : 'Watch Live TV',
       onClick: onOpenLiveTv
+    },
+    {
+      id: 'produce-scanner',
+      title:
+        ({
+          odia: 'ପରିବା ଟୋକେଇ ସ୍କାନର୍ (ଚାଷୀ ସହାୟକ)',
+          hindi: 'सब्ज़ी टोकरी स्कैनर (किसान सहायक)',
+          bengali: 'সবজির ঝুড়ি স্ক্যানার (কৃষক সহায়ক)',
+          telugu: 'కూరగాయల బుట్ట స్కానర్ (రైతు సహాయకం)',
+          tamil: 'காய்கறி கூடை ஸ்கேனர் (விவசாயி உதவி)',
+          gujarati: 'શાકભાજી ટોપલી સ્કેનર (ખેડૂત સહાયક)',
+          kannada: 'ತರಕಾರಿ ಬುಟ್ಟಿ ಸ್ಕ್ಯಾನರ್ (ರೈತ ಸಹಾಯಕ)',
+          malayalam: 'പച്ചക്കറി കൊട്ട സ്കാനർ (കർഷക സഹായി)'
+        })[selectedLang] || 'Vegetable Basket & Decay Scanner',
+      desc:
+        ({
+          odia: 'ଫଟୋ ଉଠାଇ ପରିବାର ତାଜାପଣ, ବ୍ୟବହାର ସମୟ ଓ ପଚିବା ସ୍ଥିତି ଯାଞ୍ଚ କରନ୍ତୁ',
+          hindi: 'फोटो खींचकर सब्ज़ी की ताज़गी, उपयोग की अवधि व सड़न की स्थिति जांचें',
+          bengali: 'ছবি তুলে সবজির সতেজতা, ব্যবহারের সময়সীমা ও পচন পরীক্ষা করুন',
+          telugu: 'ఫోటో తీసి కూరగాయల తాజాదనం, వాడుక గడువు & కుళ్ళు స్థితిని తనిఖీ చేయండి',
+          tamil: 'படம் எடுத்து காய்கறிகளின் புத்துணர்ச்சி, பயன்பாட்டு காலம் & அழுகல் நிலையைச் சரிபார்க்கவும்',
+          gujarati: 'ફોટો પાડી શાકભાજીની તાજગી, વપરાશનો સમય અને સડાની સ્થિતિ તપાસો',
+          kannada: 'ಫೋಟೋ ತೆಗೆದು ತರಕಾರಿಗಳ ತಾಜಾತನ, ಬಳಕೆಯ ಅವಧಿ ಮತ್ತು ಕೊಳೆತ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ',
+          malayalam: 'ഫോട്ടോ എടുത്ത് പച്ചക്കറികളുടെ പുതുമയും ഉപയോഗ കാലാവധിയും ചീയലും പരിശോധിക്കുക'
+        })[selectedLang] || 'Scan a vegetable basket to check freshness, safe sell/use window & decay risk',
+      icon: Sprout,
+      color: 'from-emerald-950/60 to-slate-900 border-emerald-700/60 hover:border-emerald-500/70 sm:col-span-2',
+      iconColor: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
+      actionLabel:
+        ({
+          odia: 'ଟୋକେଇ ସ୍କାନ୍ କରନ୍ତୁ',
+          hindi: 'टोकरी स्कैन करें',
+          bengali: 'ঝুড়ি স্ক্যান করুন',
+          telugu: 'బుట్టను స్కాన్ చేయండి',
+          tamil: 'கூடையை ஸ்கேன் செய்',
+          gujarati: 'ટોપલી સ્કેન કરો',
+          kannada: 'ಬುಟ್ಟಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+          malayalam: 'കൊട്ട സ്കാൻ ചെയ്യുക'
+        })[selectedLang] || 'Open Produce Scanner',
+      onClick: onOpenProduceScanner
     }
   ];
 

@@ -17,6 +17,7 @@ import CycloneWelcomeSplash from './components/CycloneWelcomeSplash';
 import ProComingSoonModal from './components/ProComingSoonModal';
 import StormReplayArchive from './components/StormReplayArchive';
 import SafetyAndMorePage from './components/SafetyAndMorePage';
+import ProduceScannerModal from './components/ProduceScannerModal';
 
 import { ALL_INDIA_REGIONS, findNearestDistrict } from './data/districts';
 import { getTranslation } from './data/translations';
@@ -61,6 +62,7 @@ export default function App() {
   const [isTravelPlannerOpen, setIsTravelPlannerOpen] = useState(false);
   const [isLiveTvOpen, setIsLiveTvOpen] = useState(false);
   const [isLiveTvFloating, setIsLiveTvFloating] = useState(false);
+  const [isProduceScannerOpen, setIsProduceScannerOpen] = useState(false);
   const [isProComingSoonOpen, setIsProComingSoonOpen] = useState(false);
   const VALID_PAGES = ['overview', 'radar', 'forecast', 'archive', 'more'];
   const [activePage, setActivePage] = useState(() => {
@@ -673,6 +675,7 @@ export default function App() {
               setIsLiveTvFloating(false);
               setIsLiveTvOpen(true);
             }}
+            onOpenProduceScanner={() => setIsProduceScannerOpen(true)}
             onOpenPro={() => setIsProComingSoonOpen(true)}
           />
         )}
@@ -740,6 +743,14 @@ export default function App() {
       <SafetyModal
         isOpen={isSafetyOpen}
         onClose={() => setIsSafetyOpen(false)}
+      />
+
+      <ProduceScannerModal
+        isOpen={isProduceScannerOpen}
+        onClose={() => setIsProduceScannerOpen(false)}
+        selectedLang={selectedLang}
+        weatherData={weatherData}
+        districtName={activeLocation?.name || ''}
       />
 
       {/* Live News TV & Emergency Broadcast Modal / Floating PiP Player */}
