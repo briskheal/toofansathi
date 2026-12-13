@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Radio, Wifi, WifiOff, PhoneCall, ShieldAlert, Tv, Siren, Map, Clock, History, ScanLine, X, ArrowRight } from 'lucide-react';
+import { Radio, Wifi, WifiOff, PhoneCall, ShieldAlert, Tv, Siren, Map, Clock, History, ScanLine, X, ArrowRight, HelpCircle } from 'lucide-react';
 import { getTranslation } from '../data/translations';
 
 export default function Navbar({
@@ -195,6 +195,21 @@ export default function Navbar({
             >
               <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0" />
             </button>
+
+            {/* Mobile Guide Toggle (? button) */}
+            <button
+              type="button"
+              onClick={() => setHoveredGuideId((prev) => (prev ? null : activePage || 'overview'))}
+              className={`sm:hidden p-1.5 rounded-lg border transition-colors flex-shrink-0 flex items-center justify-center ${
+                hoveredGuideId
+                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/60'
+                  : 'bg-slate-800 hover:bg-slate-700 text-sky-400 border-slate-700'
+              }`}
+              aria-label="How to use buttons"
+              title="How to use buttons"
+            >
+              <HelpCircle className="w-4 h-4 flex-shrink-0" />
+            </button>
           </div>
         </div>
 
@@ -240,7 +255,7 @@ export default function Navbar({
           </nav>
         )}
 
-        {/* Unified Hover Guide Box for all navigation buttons (dismissible with X) */}
+        {/* Unified Hover / Mobile-Tap Guide Box for all navigation buttons (dismissible with X) */}
         {activeGuide && (
           <div className="mt-2.5 rounded-xl bg-slate-950/95 border border-sky-500/40 p-3.5 sm:p-4 shadow-xl shadow-sky-950/40 relative">
             <button
@@ -251,6 +266,26 @@ export default function Navbar({
             >
               <X className="w-4 h-4" />
             </button>
+
+            {/* Mobile quick-switcher chips for each button guide */}
+            <div className="sm:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 mb-2.5 border-b border-slate-800/80 pr-6">
+              {[...navItems.map((n) => ({ id: n.id, label: n.label })), { id: 'deepr', label: 'Deepr' }].map(
+                (chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => setHoveredGuideId(chip.id)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors ${
+                      hoveredGuideId === chip.id
+                        ? 'bg-sky-500/20 text-sky-300 border-sky-500/60'
+                        : 'bg-slate-900 text-slate-400 border-slate-800'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                )
+              )}
+            </div>
 
             <div className="flex items-start gap-2.5 pr-7">
               <div className="p-2 rounded-lg bg-sky-500/15 border border-sky-500/30 flex-shrink-0 mt-0.5">
