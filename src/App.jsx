@@ -447,33 +447,52 @@ export default function App() {
         </section>
 
         {/* District & GPS Selector Bar (Mobile-Boundary Safe) */}
-        <section className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5 overflow-hidden">
-          <div className="flex items-center gap-1.5 flex-1 min-w-0 w-full">
-            <span className="text-xs font-bold text-slate-400 flex-shrink-0">{t.area}</span>
-            
-            {/* Mobile-Friendly Searchable District Trigger */}
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-3.5 flex flex-col gap-3 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0 w-full">
+            <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-300/90 flex-shrink-0">
+              {t.area}
+            </span>
+
+            {/* Prominent Searchable District & Market Trigger */}
             <button
               type="button"
               onClick={() => setIsDistrictPickerOpen(true)}
-              className="flex-1 min-w-0 flex items-center justify-between bg-slate-800/90 hover:bg-slate-800 active:bg-slate-750 text-slate-100 text-xs font-semibold rounded-lg px-2.5 py-1.5 border border-slate-700/80 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors"
-              title="Click to search and change district / state"
+              className="flex-1 min-w-0 w-full flex items-center justify-between gap-2.5 bg-gradient-to-r from-slate-800 via-slate-800/95 to-sky-950/60 hover:from-slate-800 hover:to-sky-900/60 active:scale-[0.995] text-slate-100 rounded-xl px-3.5 py-3 sm:px-4 sm:py-3.5 border-2 border-sky-500/40 hover:border-sky-400/70 shadow-lg shadow-sky-950/30 focus:outline-none focus:ring-2 focus:ring-sky-400 transition-all cursor-pointer"
+              title="Click to search and change district / state / market"
             >
-              <div className="flex items-center gap-1.5 min-w-0 truncate">
-                <MapPin className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
-                <span className="truncate font-bold">
-                  {customGpsLocation ? customGpsLocation.name : `${localizedActiveArea} (${activeLocation.state})`}
-                </span>
-                {!threat?.isNormalDay && threat?.level !== 'GREEN' ? (
-                  <span className="text-[9px] bg-red-950 text-red-300 border border-red-700/80 px-1 py-0.2 rounded font-bold animate-pulse flex-shrink-0">
-                    {t.risk}
-                  </span>
-                ) : (
-                  <span className="text-[9px] bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 px-1 py-0.2 rounded font-medium flex-shrink-0">
-                    {t.allClearRoutine || 'All-Clear'}
-                  </span>
-                )}
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="p-2 rounded-lg bg-sky-500/15 border border-sky-400/30 flex-shrink-0">
+                  <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-sky-400" />
+                </div>
+                <div className="min-w-0 text-left">
+                  <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                    <span className="truncate text-sm sm:text-base font-extrabold text-white">
+                      {customGpsLocation ? customGpsLocation.name : `${localizedActiveArea} (${activeLocation.state})`}
+                    </span>
+                    {!threat?.isNormalDay && threat?.level !== 'GREEN' ? (
+                      <span className="text-[10px] bg-red-950 text-red-300 border border-red-700/80 px-1.5 py-0.5 rounded font-bold animate-pulse flex-shrink-0">
+                        {t.risk}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] bg-emerald-950/80 text-emerald-300 border border-emerald-700/60 px-1.5 py-0.5 rounded font-semibold flex-shrink-0">
+                        {t.allClearRoutine || 'All-Clear'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                    {selectedLang === 'odia'
+                      ? 'ଜିଲ୍ଲା, ସହର କିମ୍ବା ବଜାର ବଦଳାଇବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ'
+                      : selectedLang === 'hindi'
+                      ? 'ज़िला, शहर या मंडी बदलने के लिए टैप करें'
+                      : 'Tap to search & change district, city or market'}
+                  </div>
+                </div>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0 ml-1.5" />
+
+              <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold flex-shrink-0">
+                <span className="hidden sm:inline">Change</span>
+                <ChevronDown className="w-4 h-4 text-sky-300" />
+              </div>
             </button>
           </div>
 
