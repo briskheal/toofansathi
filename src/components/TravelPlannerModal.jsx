@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Calendar, MapPin, X, Wind, CloudRain, Zap, ShieldCheck, AlertTriangle, ShieldAlert, CheckCircle2, Info, Search, Building2, Store } from 'lucide-react';
-import { ALL_INDIA_REGIONS } from '../data/districts';
+import { Calendar, MapPin, X, Wind, CloudRain, Zap, ShieldCheck, AlertTriangle, ShieldAlert, CheckCircle2, Info, Search, Building2, Store, PlusCircle, Loader2 } from 'lucide-react';
+import {
+  getAllMergedRegions,
+  geocodeMarketLocation,
+  saveCustomMarket,
+  MARKETS_UPDATED_EVENT
+} from '../services/customMarkets';
 import { fetchTravelForecast, getWeatherCodeDetails } from '../services/travelWeatherApi';
 
 // All state filter categories including North East (8 states) and North India
@@ -140,21 +145,36 @@ export default function TravelPlannerModal({ isOpen, onClose, initialDistrictId 
     }
   }, [isOpen, initialDistrictId]);
 
-  const selectedDest = ALL_INDIA_REGIONS.find((d) => d.id === selectedDestId) || ALL_INDIA_REGIONS[0];
+  const [marketsTick, setMarketsTick] = useState(0);
+  const [isAutoAdding, setIsAutoAdding] = useState(false);
+  const [autoAddError, setAutoAddError] = useState('');
 
-  // Dynamic alphabet list generated from ALL_INDIA_REGIONS
+  useEffect(() => {
+    const sync = () => setMarketsTick((t) => t + 1);
+    window.addEventListener(MARKETS_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(MARKETS_UPDATED_EVENT, sync);
+  }, []);
+
+  const allRegions = useMemo(() => {
+    void marketsTick;
+    return getAllMergedRegions();
+  }, [marketsTick]);
+
+  const selectedDest = allRegions.find((d) => d.id === selectedDestId) || allRegions[0];
+
+  // Dynamic alphabet list generated from allRegions
   const ALPHABET_LETTERS = useMemo(() => {
     const letters = new Set();
-    ALL_INDIA_REGIONS.forEach((item) => {
+    allRegions.forEach((item) => {
       const char = item.name.trim().charAt(0).toUpperCase();
       if (char >= 'A' && char <= 'Z') letters.add(char);
     });
     return ['All', ...Array.from(letters).sort()];
-  }, []);
+  }, [allRegions]);
 
   // Filtered cities/markets based on letter, state tab and search query
   const filteredMarkets = useMemo(() => {
-    return ALL_INDIA_REGIONS.filter((item) => {
+    return allRegions.filter((item) => {
       // 1. State Tab Filter
       if (selectedStateTab !== 'all') {
         const cat = STATE_FILTER_TABS.find((t) => t.id === selectedStateTab);
@@ -180,7 +200,30 @@ export default function TravelPlannerModal({ isOpen, onClose, initialDistrictId 
 
       return true;
     });
-  }, [selectedStateTab, searchLetter, searchQuery]);
+  }, [allRegions, selectedStateTab, searchLetter, searchQuery]);
+
+  const handleAutoAddTravelMarket = async () => {
+    const q = searchQuery.trim();
+    if (!q) return;
+    setAutoAddError('');
+    setIsAutoAdding(true);
+    try {
+      const geo = await geocodeMarketLocation({ marketName: q });
+      const saved = saveCustomMarket({
+        name: q,
+        state: geo.resolvedState || 'India',
+        pincode: geo.resolvedPincode || '',
+        lat: geo.lat,
+        lon: geo.lon
+      });
+      setSelectedDestId(saved.id);
+      setIsCityPickerOpen(false);
+    } catch (err) {
+      setAutoAddError(err.message || 'Could not auto-find GPS for this market.');
+    } finally {
+      setIsAutoAdding(false);
+    }
+  };
 
   // Fetch forecast whenever selected destination changes
   useEffect(() => {
@@ -446,8 +489,28 @@ export default function TravelPlannerModal({ isOpen, onClose, initialDistrictId 
               {/* Filtered Markets / Cities List */}
               <div className="max-h-52 overflow-y-auto space-y-1 divide-y divide-slate-800/60 pr-1">
                 {filteredMarkets.length === 0 ? (
-                  <div className="py-4 text-center text-xs text-slate-500">
-                    No matching markets or cities found for "{searchQuery}".
+                  <div className="py-5 px-3 text-center space-y-2.5">
+                    <div className="text-xs text-slate-400">
+                      No matching markets or cities found for "<strong className="text-white">{searchQuery}</strong>".
+                    </div>
+                    {searchQuery.trim() && (
+                      <button
+                        type="button"
+                        disabled={isAutoAdding}
+                        onClick={handleAutoAddTravelMarket}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer disabled:opacity-60"
+                      >
+                        {isAutoAdding ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <PlusCircle className="w-3.5 h-3.5" />
+                        )}
+                        <span>Auto-Find GPS & Add "{searchQuery.trim()}"</span>
+                      </button>
+                    )}
+                    {autoAddError && (
+                      <div className="text-[11px] text-red-300">{autoAddError}</div>
+                    )}
                   </div>
                 ) : (
                   filteredMarkets.map((m) => (

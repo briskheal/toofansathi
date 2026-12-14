@@ -18,8 +18,10 @@ import ProComingSoonModal from './components/ProComingSoonModal';
 import StormReplayArchive from './components/StormReplayArchive';
 import SafetyAndMorePage from './components/SafetyAndMorePage';
 import ProduceScannerModal from './components/ProduceScannerModal';
+import AddMarketModal from './components/AddMarketModal';
 
 import { ALL_INDIA_REGIONS, findNearestDistrict } from './data/districts';
+import { getAllMergedRegions, MARKETS_UPDATED_EVENT } from './services/customMarkets';
 import { getTranslation } from './data/translations';
 import { fetchLiveWeather } from './services/weatherApi';
 import {
@@ -63,6 +65,9 @@ export default function App() {
   const [isLiveTvOpen, setIsLiveTvOpen] = useState(false);
   const [isLiveTvFloating, setIsLiveTvFloating] = useState(false);
   const [isProduceScannerOpen, setIsProduceScannerOpen] = useState(false);
+  const [isAddMarketOpen, setIsAddMarketOpen] = useState(false);
+  const [addMarketInitialQuery, setAddMarketInitialQuery] = useState('');
+  const [marketsTick, setMarketsTick] = useState(0);
   const [isProComingSoonOpen, setIsProComingSoonOpen] = useState(false);
   const VALID_PAGES = ['overview', 'radar', 'forecast', 'archive', 'more'];
   const [activePage, setActivePage] = useState(() => {
@@ -97,9 +102,17 @@ export default function App() {
     navigateToPage('radar');
   };
 
-  // Active location object (either GPS or selected district)
+  useEffect(() => {
+    const sync = () => setMarketsTick((t) => t + 1);
+    window.addEventListener(MARKETS_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(MARKETS_UPDATED_EVENT, sync);
+  }, []);
+
+  // Active location object (either GPS, custom market, or built-in district)
+  void marketsTick;
+  const mergedRegions = getAllMergedRegions();
   const activeLocation = customGpsLocation ||
-    ALL_INDIA_REGIONS.find((d) => d.id === selectedDistrictId) ||
+    mergedRegions.find((d) => d.id === selectedDistrictId) ||
     ALL_INDIA_REGIONS[0];
 
   // Real-time ticker for live storm dead reckoning (every 20s)
@@ -676,6 +689,10 @@ export default function App() {
               setIsLiveTvOpen(true);
             }}
             onOpenProduceScanner={() => setIsProduceScannerOpen(true)}
+            onOpenAddMarket={() => {
+              setAddMarketInitialQuery('');
+              setIsAddMarketOpen(true);
+            }}
             onOpenPro={() => setIsProComingSoonOpen(true)}
           />
         )}
@@ -726,6 +743,10 @@ export default function App() {
           setSelectedDistrictId(id);
         }}
         onUseGps={handleUseGps}
+        onOpenAddMarket={(queryText) => {
+          setAddMarketInitialQuery(queryText || '');
+          setIsAddMarketOpen(true);
+        }}
       />
 
       <TravelPlannerModal
@@ -751,6 +772,22 @@ export default function App() {
         selectedLang={selectedLang}
         weatherData={weatherData}
         districtName={activeLocation?.name || ''}
+      />
+
+      <AddMarketModal
+        isOpen={isAddMarketOpen}
+        onClose={() => setIsAddMarketOpen(false)}
+        selectedLang={selectedLang}
+        initialQuery={addMarketInitialQuery}
+        onSelectMarket={(savedMarket) => {
+          if (watchIdRef.current !== null) {
+            navigator.geolocation.clearWatch(watchIdRef.current);
+            watchIdRef.current = null;
+            setIsWatchActive(false);
+          }
+          setCustomGpsLocation(null);
+          setSelectedDistrictId(savedMarket.id);
+        }}
       />
 
       {/* Live News TV & Emergency Broadcast Modal / Floating PiP Player */}

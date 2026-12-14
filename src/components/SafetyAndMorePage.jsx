@@ -1,5 +1,5 @@
 import React from 'react';
-import { PhoneCall, ShieldAlert, Calendar, Tv, Crown, ArrowRight, Compass, CheckCircle2, Sprout } from 'lucide-react';
+import { PhoneCall, ShieldAlert, Calendar, Tv, Crown, ArrowRight, Compass, CheckCircle2, Sprout, Store } from 'lucide-react';
 import PwaInstallPrompt from './PwaInstallPrompt';
 
 export default function SafetyAndMorePage({
@@ -10,6 +10,7 @@ export default function SafetyAndMorePage({
   onOpenTravelPlanner,
   onOpenLiveTv,
   onOpenProduceScanner,
+  onOpenAddMarket,
   onOpenPro
 }) {
   const isOdia = selectedLang === 'odia';
@@ -97,7 +98,7 @@ export default function SafetyAndMorePage({
           malayalam: 'ഫോട്ടോ എടുത്ത് പച്ചക്കറികളുടെ പുതുമയും ഉപയോഗ കാലാവധിയും ചീയലും പരിശോധിക്കുക'
         })[selectedLang] || 'Scan a vegetable basket to check freshness, safe sell/use window & decay risk',
       icon: Sprout,
-      color: 'from-emerald-950/60 to-slate-900 border-emerald-700/60 hover:border-emerald-500/70 sm:col-span-2',
+      color: 'from-emerald-950/60 to-slate-900 border-emerald-700/60 hover:border-emerald-500/70',
       iconColor: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
       actionLabel:
         ({
@@ -111,6 +112,46 @@ export default function SafetyAndMorePage({
           malayalam: 'കൊട്ട സ്കാൻ ചെയ്യുക'
         })[selectedLang] || 'Open Produce Scanner',
       onClick: onOpenProduceScanner
+    },
+    {
+      id: 'add-market',
+      title:
+        ({
+          odia: 'ନୂତନ ବଜାର ଓ GPS ଯୋଡ଼ନ୍ତୁ',
+          hindi: 'नई मंडी व GPS जोड़ें',
+          bengali: 'নতুন বাজার ও GPS যোগ করুন',
+          telugu: 'కొత్త మార్కెట్ & GPS జోడించండి',
+          tamil: 'புதிய சந்தை & GPS சேர்க்கவும்',
+          gujarati: 'નવું માર્કેટ અને GPS ઉમેરો',
+          kannada: 'ಹೊಸ ಮಾರುಕಟ್ಟೆ ಮತ್ತು GPS ಸೇರಿಸಿ',
+          malayalam: 'പുതിയ മാർക്കറ്റും GPS-ഉം ചേർക്കുക'
+        })[selectedLang] || 'Add Market & GPS Directory',
+      desc:
+        ({
+          odia: 'ଡାଟାବେସ୍‌ରେ ନଥିବା ବଜାର/ମଣ୍ଡି (ରାଜ୍ୟ, ପିନକୋଡ୍ ଓ GPS) ଯୋଡ଼ନ୍ତୁ',
+          hindi: 'डेटाबेस में न मिलने वाली मंडी (राज्य, पिनकोड व GPS) तुरंत जोड़ें',
+          bengali: 'ডাটাবেসে না থাকা বাজার (রাজ্য, পিনকোড ও GPS) যোগ করুন',
+          telugu: 'డేటాబేస్‌లో లేని మార్కెట్ (రాష్ట్రం, పిన్‌కోడ్ & GPS) జోడించండి',
+          tamil: 'தரவுத்தளத்தில் இல்லாத சந்தையை (மாநிலம், பின்கோடு & GPS) சேர்க்கவும்',
+          gujarati: 'ડેટાબેઝમાં ન હોય તેવું માર્કેટ (રાજ્ય, પિનકોડ અને GPS) ઉમેરો',
+          kannada: 'ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ ಇಲ್ಲದ ಮಾರುಕಟ್ಟೆ (ರಾಜ್ಯ, ಪಿನ್‌ಕೋಡ್ ಮತ್ತು GPS) ಸೇರಿಸಿ',
+          malayalam: 'ഡാറ്റാബേസിൽ ഇല്ലാത്ത മാർക്കറ്റ് (സംസ്ഥാനം, പിൻകോഡ് & GPS) ചേർക്കുക'
+        })[selectedLang] || 'Add a missing market or mandi with State, Pincode & auto-matched GPS coordinates',
+      icon: Store,
+      color: 'from-amber-950/50 to-slate-900 border-amber-700/60 hover:border-amber-500/70',
+      iconColor: 'text-amber-400 bg-amber-500/15 border-amber-500/30',
+      actionLabel:
+        ({
+          odia: 'ବଜାର ଯୋଡ଼ନ୍ତୁ',
+          hindi: 'मंडी जोड़ें',
+          bengali: 'বাজার যোগ করুন',
+          telugu: 'మార్కెట్ జోడించండి',
+          tamil: 'சந்தை சேர்க்க',
+          gujarati: 'માર્કેટ ઉમેરો',
+          kannada: 'ಮಾರುಕಟ್ಟೆ ಸೇರಿಸಿ',
+          malayalam: 'മാർക്കറ്റ് ചേർക്കുക'
+        })[selectedLang] || 'Add Market & GPS',
+      onClick: onOpenAddMarket
     }
   ];
 

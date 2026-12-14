@@ -1,6 +1,11 @@
-import React, { useState, useMemo } from 'react';
-import { X, Search, MapPin, Locate, Check, Sparkles, Building2, Store } from 'lucide-react';
-import { ALL_INDIA_REGIONS } from '../data/districts';
+import React, { useState, useMemo, useEffect } from 'react';
+import { X, Search, MapPin, Locate, Check, Sparkles, Building2, Store, PlusCircle, Loader2 } from 'lucide-react';
+import {
+  getAllMergedRegions,
+  geocodeMarketLocation,
+  saveCustomMarket,
+  MARKETS_UPDATED_EVENT
+} from '../services/customMarkets';
 
 const STATE_FILTER_TABS = [
   { id: 'all', label: 'All India' },
@@ -29,24 +34,39 @@ export default function DistrictPickerModal({
   isGpsActive,
   gpsLocationName,
   onSelectDistrict,
-  onUseGps
+  onUseGps,
+  onOpenAddMarket
 }) {
   const [search, setSearch] = useState('');
   const [searchLetter, setSearchLetter] = useState('All');
   const [activeFilter, setActiveFilter] = useState('all');
+  const [marketsTick, setMarketsTick] = useState(0);
+  const [isAutoAdding, setIsAutoAdding] = useState(false);
+  const [autoAddError, setAutoAddError] = useState('');
+
+  useEffect(() => {
+    const sync = () => setMarketsTick((t) => t + 1);
+    window.addEventListener(MARKETS_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(MARKETS_UPDATED_EVENT, sync);
+  }, []);
+
+  const allRegions = useMemo(() => {
+    void marketsTick;
+    return getAllMergedRegions();
+  }, [marketsTick]);
 
   // Dynamic alphabet list generated from all Indian cities/markets
   const ALPHABET_LETTERS = useMemo(() => {
     const letters = new Set();
-    ALL_INDIA_REGIONS.forEach((item) => {
+    allRegions.forEach((item) => {
       const char = item.name.trim().charAt(0).toUpperCase();
       if (char >= 'A' && char <= 'Z') letters.add(char);
     });
     return ['All', ...Array.from(letters).sort()];
-  }, []);
+  }, [allRegions]);
 
   const filteredDistricts = useMemo(() => {
-    return ALL_INDIA_REGIONS.filter((district) => {
+    return allRegions.filter((district) => {
       // 1. Letter filter
       if (searchLetter !== 'All') {
         const firstLetter = district.name.trim().charAt(0).toUpperCase();
@@ -73,7 +93,30 @@ export default function DistrictPickerModal({
 
       return true;
     });
-  }, [search, searchLetter, activeFilter]);
+  }, [allRegions, search, searchLetter, activeFilter]);
+
+  const handleAutoAddMarket = async () => {
+    const q = search.trim();
+    if (!q) return;
+    setAutoAddError('');
+    setIsAutoAdding(true);
+    try {
+      const geo = await geocodeMarketLocation({ marketName: q });
+      const saved = saveCustomMarket({
+        name: q,
+        state: geo.resolvedState || 'India',
+        pincode: geo.resolvedPincode || '',
+        lat: geo.lat,
+        lon: geo.lon
+      });
+      onSelectDistrict(saved.id);
+      onClose();
+    } catch (err) {
+      setAutoAddError(err.message || 'Could not auto-find GPS for this market.');
+    } finally {
+      setIsAutoAdding(false);
+    }
+  };
 
   // Group by state when 'all' is selected, or keep continuous
   const groupedByState = useMemo(() => {
@@ -215,8 +258,43 @@ export default function DistrictPickerModal({
         {/* State-Wise City & Market List */}
         <div className="flex-1 overflow-y-auto p-2.5 space-y-3">
           {filteredDistricts.length === 0 ? (
-            <div className="py-10 text-center text-slate-500 text-xs">
-              No matching markets or cities found for "{search}".
+            <div className="py-8 px-4 text-center space-y-3">
+              <div className="text-slate-400 text-xs">
+                No matching markets or cities found for "<strong className="text-white">{search}</strong>".
+              </div>
+              {search.trim() && (
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isAutoAdding}
+                    onClick={handleAutoAddMarket}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer disabled:opacity-60"
+                  >
+                    {isAutoAdding ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <PlusCircle className="w-3.5 h-3.5" />
+                    )}
+                    <span>Auto-Find GPS & Add "{search.trim()}"</span>
+                  </button>
+                  {onOpenAddMarket && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenAddMarket(search.trim());
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs cursor-pointer"
+                    >
+                      <Store className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Add with State & Pincode</span>
+                    </button>
+                  )}
+                </div>
+              )}
+              {autoAddError && (
+                <div className="text-[11px] text-red-300">{autoAddError}</div>
+              )}
             </div>
           ) : (
             Object.entries(groupedByState).map(([stateName, cities]) => (
